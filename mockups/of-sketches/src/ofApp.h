@@ -1,33 +1,39 @@
 #pragma once
 #include "ofMain.h"
 
-// Oneirophone · Monochordum, rainbow iterations (openFrameworks sketches).
-// Keys 1-5 switch variation, s saves a 2x still, space pauses. --export <dir> writes all five and quits.
+// Oneirophone · Monochordum, moving rainbow sketches (openFrameworks).
+// 1 Lumen · 2 Stella · 3 Scintillae · 4 Confluence (morphs 1 > 2 > 3) · 5 slider specimens
+// q / Q cycles the slider style · space pauses · s saves a 2x still
+// --export <dir>   stills;   --frames <dir> <seconds>   numbered frames of every view for video
 class ofApp : public ofBaseApp
 {
 public:
     void setup() override;
-    void update() override;
+    void update() override {}
     void draw() override;
     void keyPressed (int key) override;
 
-    std::string exportDir;
+    std::string exportDir, framesDir;
+    float framesSeconds = 10;
 
 private:
     struct Tone { float hz; std::string label; float sal; };
-    void drawScene (int variant, float t, float w, float h);
-    void background (int variant, float t, float w, float h);
-    void overlay (int variant, float t);
-    void ribbons (float t);
+    glm::vec3 weightsFor (int view, float t) const;
+    void drawScene (int view, float t);
+    void background (glm::vec3 w, float t);
+    void overlay (glm::vec3 w, float t, int view);
+    void controls (glm::vec3 w, float t, ofFloatColor ink, ofFloatColor faint);
+    void specimens (float t);
+    void slider (int style, float x, float y, float width, float value, float hue, float t, ofFloatColor ink, ofFloatColor faint, int seed);
     void thickLine (const std::vector<glm::vec2>& pts, const std::vector<ofFloatColor>& cols, float width);
-    void rulers (int variant, float t, ofFloatColor ink, ofFloatColor faint);
+    void glowCircle (float x, float y, float r, ofFloatColor c, int layers = 6);
     void text (const std::string& s, float x, float y, ofTrueTypeFont& f, ofFloatColor c, int align = 0);
-    void saveStill (int variant, float t, const std::string& path);
+    void saveFrame (int view, float t, const std::string& path, float scale);
     ofFloatColor hueOf (float hz, float sat = 0.75f, float bri = 1.0f, float a = 1.0f);
 
     ofShader shader;
-    ofTrueTypeFont serifL, serifM, serifS, mono;
-    int variant = 0;
+    ofTrueTypeFont serifL, serifM, serifS, serifXS;
+    int view = 3, sliderStyle = 1;
     bool paused = false, shadowText = false;
     float tPaused = 0;
     std::vector<float> primaries { 1200, 1500, 2250 };
