@@ -14,6 +14,7 @@ in vec2 vPos;
 out vec4 outColor;
 uniform float time;
 uniform vec3 w;
+uniform float dark;
 uniform int nDiscs; uniform vec4 discs[8]; uniform vec4 discsB[8];     // x y R hue | spin segments core soft
 uniform vec2 starC; uniform int nRays; uniform vec4 rays[28]; uniform vec4 rayCols[28];   // ang L - width
 uniform int nBars; uniform vec4 bars[64]; uniform vec4 barCols[64];    // x y halfW halfH | rgb alpha
@@ -24,14 +25,15 @@ float sdBox (vec2 p, vec2 b) { vec2 d = abs (p) - b; return length (max (d, 0.0)
 
 vec3 lumenBg (vec2 p)
 {
-    vec3 c = vec3 (0.985, 0.94, 0.90);
+    vec3 c = mix (vec3 (0.985, 0.94, 0.90), vec3 (0.022, 0.018, 0.042), dark);
     vec2 bp[5] = vec2[5] (vec2 (150.0, 120.0), vec2 (1080.0, 160.0), vec2 (240.0, 700.0), vec2 (980.0, 660.0), vec2 (600.0, 380.0));
     vec3 bc[5] = vec3[5] (vec3 (0.98, 0.70, 0.78), vec3 (0.62, 0.86, 0.90), vec3 (0.99, 0.84, 0.62), vec3 (0.80, 0.74, 0.98), vec3 (1.0, 0.9, 0.85));
+    vec3 bd[5] = vec3[5] (vec3 (0.30, 0.05, 0.22), vec3 (0.02, 0.18, 0.26), vec3 (0.22, 0.10, 0.02), vec3 (0.12, 0.06, 0.30), vec3 (0.10, 0.04, 0.12));
     for (int i = 0; i < 5; ++i)
     {
         vec2 q = bp[i] + 90.0 * vec2 (sin (time * 0.11 + float (i) * 1.3), cos (time * 0.09 + float (i) * 2.0));
         float d = length (p - q);
-        c = mix (c, bc[i], 0.6 * exp (-d * d / (340.0 * 340.0)));
+        c = mix (c, mix (bc[i], bd[i], dark), 0.6 * exp (-d * d / (340.0 * 340.0)));
     }
     return c;
 }
@@ -68,6 +70,7 @@ void main()
         con = mix (con, vec3 (1.0, 0.97, 0.92), exp (-r * r / (R * R * discsB[i].z)) * 0.8);
         float edge = 1.0 - smoothstep (R * (1.0 - discsB[i].w), R * (1.0 + discsB[i].w), r);
         c = mix (c, con, edge * 0.9);
+        c += con * 0.30 * dark * exp (-max (r - R * 0.85, 0.0) / (R * 0.45)) * (1.0 - edge);   // glow into the night
     }
 
     // the star of cones (Stella)
@@ -128,6 +131,17 @@ static const char* styleNotes[] {
     "a plucked string, the bead is the value",
     "an aperture of rings opening",
     "a tide filling the track, its surface moving" };
+
+static const char* glyphNames[] { "GVTTA", "SPIRA", "FLOS", "VNDA", "NODVS", "ORBITA", "FASCES", "MOIRE" };
+static const char* glyphNotes[] {
+    "a drop of light that swells and trembles",
+    "a spiral that winds tighter as it grows",
+    "petals of light opening",
+    "rings whose wobble grows with the value",
+    "a Lissajous knot; the value is its ratio",
+    "a comet on a widening orbit",
+    "a bundle of hairlines that bends",
+    "two sets of rings sliding apart into moire" };
 
 ofFloatColor ofApp::hueOf (float hz, float sat, float bri, float a) { return ofFloatColor::fromHsb (pitchClass (hz), sat, bri, a); }
 
@@ -334,7 +348,7 @@ glm::vec3 ofApp::weightsFor (int v, float t) const
     if (v == 0) return { 1, 0, 0 };
     if (v == 1) return { 0, 1, 0 };
     if (v == 2) return { 0, 0, 1 };
-    if (v == 4) return { 1, 0, 0 };
+    if (v >= 4) return { 1, 0, 0 };
     // CONFLVENTIA: 9 s hold, 7 s morph, around the three worlds
     const float seg = 16.0f;
     const float ph = std::fmod (t, seg * 3) / seg;
@@ -344,6 +358,16 @@ glm::vec3 ofApp::weightsFor (int v, float t) const
     return a * (1 - f) + b * f;
 }
 
+glm::vec4 ofApp::discState (int i, float t) const
+{
+    static const float ys[] { 222, 334, 446, 552, 668 };
+    static const float Rs[] { 104, 82, 70, 58, 50 };
+    const float hz[] { 1500.0f / 1200.0f * 261.63f, tones[0].hz, tones[1].hz, tones[2].hz, tones[3].hz };
+    const float n1 = ofSignedNoise (t * 0.07f, i * 3.1f), n2 = ofSignedNoise (t * 0.05f + 9.0f, i * 1.7f);
+    const float R = Rs[i] * (1.0f + 0.10f * std::sin (t * (0.35f + 0.07f * i) + i) + 0.05f * n1);
+    return { 600 + 10.0f * n2, ys[i] + 7.0f * n1, R, pitchClass (hz[i]) + 0.03f * std::sin (t * 0.13f + i) };
+}
+
 void ofApp::background (glm::vec3 w, float t)
 {
     // circles along the centre: breathe, turn, soften and sharpen
@@ -351,11 +375,11 @@ void ofApp::background (glm::vec3 w, float t)
     const float ys[] { 222, 334, 446, 552, 668 };
     const float Rs[] { 104, 82, 70, 58, 50 };
     const float hz[] { 1500.0f / 1200.0f * 261.63f, tones[0].hz, tones[1].hz, tones[2].hz, tones[3].hz };
+    (void) ys; (void) Rs; (void) hz;
     for (int i = 0; i < 5; ++i)
     {
-        const float n1 = ofSignedNoise (t * 0.07f, i * 3.1f), n2 = ofSignedNoise (t * 0.05f + 9.0f, i * 1.7f);
-        const float R = Rs[i] * (1.0f + 0.10f * std::sin (t * (0.35f + 0.07f * i) + i) + 0.05f * n1);
-        d.push_back ({ 600 + 10.0f * n2, ys[i] + 7.0f * n1, R, pitchClass (hz[i]) + 0.03f * std::sin (t * 0.13f + i) });
+        const float n2 = ofSignedNoise (t * 0.05f + 9.0f, i * 1.7f);
+        d.push_back (discState (i, t));
         dB.push_back ({ t * 0.02f * (i % 2 ? 1 : -1) + 0.2f * n2, 2.0f + 1.0f * (0.5f + 0.5f * std::sin (t * 0.09f + i * 2.0f)),
                         0.008f + 0.010f * (0.5f + 0.5f * std::sin (t * 0.6f + i)), 0.30f + 0.22f * (0.5f + 0.5f * std::sin (t * 0.17f + i * 1.3f)) });
     }
@@ -401,6 +425,7 @@ void ofApp::background (glm::vec3 w, float t)
     shader.begin();
     shader.setUniform1f ("time", t);
     shader.setUniform3f ("w", w);
+    shader.setUniform1f ("dark", darkMode ? 1.0f : 0.0f);
     shader.setUniform1i ("nDiscs", (int) d.size());
     shader.setUniform4fv ("discs", &d[0].x, (int) d.size());
     shader.setUniform4fv ("discsB", &dB[0].x, (int) dB.size());
@@ -444,6 +469,7 @@ void ofApp::overlay (glm::vec3 w, float t, int v)
     ofFloatColor ink (inkL.r * w.x + inkS.r * w.y + inkC.r * w.z, inkL.g * w.x + inkS.g * w.y + inkC.g * w.z, inkL.b * w.x + inkS.b * w.y + inkC.b * w.z);
     ofFloatColor faint = ink; faint.a = 0.5f + 0.2f * w.y;
     shadowText = w.y > 0.45f;
+    if (darkMode) { ink = ofFloatColor (0.95f, 0.92f, 0.86f); faint = ink; faint.a = 0.55f; shadowText = false; }
     const float sx = 600;
 
     text ("MONOCHORDVM   AVRIS   INTERNAE", sx, 66, serifL, ink, 1);
@@ -465,7 +491,7 @@ void ofApp::overlay (glm::vec3 w, float t, int v)
     for (size_t i = 0; i < sps.size(); ++i)
     {
         const auto& s = sps[i];
-        const auto hc = i == 0 ? ofFloatColor (ink) : hueOf (s.hz, 0.8f, w.y > 0.5f ? 1.0f : 0.75f);
+        const auto hc = i == 0 ? ofFloatColor (ink) : hueOf (s.hz, 0.8f, w.y > 0.5f || darkMode ? 1.0f : 0.75f);
         std::vector<glm::vec2> p; std::vector<ofFloatColor> c;
         const float r = s.r * (1.0f + 0.03f * std::sin (t * 0.4f + i));
         for (int k = 0; k <= 120; ++k)
@@ -478,7 +504,7 @@ void ofApp::overlay (glm::vec3 w, float t, int v)
         ofSetColor (hc); ofDrawCircle (sx, s.y, 2.6f);
         text (s.a, sx - s.r - 12, s.y + 5, serifM, ink, 2);
         text (s.b, sx + s.r + 12, s.y + 5, serifM, i == 0 ? ink : hc, 0);
-        text (s.c, sx + s.r + 12, s.y + 19, serifS, faint, 0);
+        text (s.c, sx + s.r + 12, s.y + 18, serifXS, faint, 0);
     }
 
     // the ear's spiral fades out while the star takes its place
@@ -498,7 +524,7 @@ void ofApp::overlay (glm::vec3 w, float t, int v)
     text ("COCHLEA", sx - 100, 696, serifM, ink, 2);
     text ("AVRIS  INTERNA", sx + 100, 696, serifM, ink, 0);
 
-    controls (w, t, ink, faint);
+    if (darkMode && glyphs) glyphControls (t, ink, faint); else controls (w, t, ink, faint);
 
     // somnium wheel
     const float wx = 1080, wy = 690;
@@ -513,8 +539,9 @@ void ofApp::overlay (glm::vec3 w, float t, int v)
     }
     ofSetColor (ink); ofDrawLine (wx, wy, wx + 40 * std::cos (t * 0.25f), wy + 40 * std::sin (t * 0.25f));
     text ("Ex A. Chechile, MMXX", 120, 742, serifS, faint);
-    static const char* names[] { "I  \xC2\xB7  LVMEN", "II  \xC2\xB7  STELLA", "III  \xC2\xB7  SCINTILLAE", "IV  \xC2\xB7  CONFLVENTIA" };
-    text (std::string (names[std::min (v, 3)]) + "     \xC2\xB7     slider: " + styleNames[sliderStyle], 600, 764, serifS, faint, 1);
+    static const char* names[] { "I  \xC2\xB7  LVMEN", "II  \xC2\xB7  STELLA", "III  \xC2\xB7  SCINTILLAE", "IV  \xC2\xB7  CONFLVENTIA", "", "V  \xC2\xB7  LVMEN NOCTIS" };
+    const std::string ctl = darkMode && glyphs ? std::string ("sign: ") + glyphNames[glyphStyle] : std::string ("slider: ") + styleNames[sliderStyle];
+    text (std::string (names[std::min (v, 5)]) + "     \xC2\xB7     " + ctl, 600, 764, serifS, faint, 1);
 }
 
 void ofApp::specimens (float t)
@@ -544,54 +571,306 @@ void ofApp::specimens (float t)
     text ("keys: q / Q cycles the slider used on the monochord", 600, 764, serifS, faint, 1);
 }
 
+// ================================================================================================ Lumen Noctis extras
+void ofApp::lineStudies (float t)
+{
+    // a field of rainbow hairlines flowing behind the monochord, fading toward the panels
+    ofEnableBlendMode (OF_BLENDMODE_ADD);
+    for (int j = 0; j < 30; ++j)
+    {
+        const float y0 = 110.0f + j * 22.0f;
+        std::vector<glm::vec2> p; std::vector<ofFloatColor> c;
+        for (int i = 0; i <= 140; ++i)
+        {
+            const float x = 300.0f + i * (600.0f / 140.0f);
+            const float y = y0 + 9.0f * std::sin (x * 0.007f + t * 0.35f + j * 0.6f) + 16.0f * ofSignedNoise (x * 0.003f, j * 0.4f, t * 0.07f);
+            const float edge = std::sin ((float) i / 140.0f * PI);
+            p.push_back ({ x, y });
+            c.push_back (ofFloatColor::fromHsb (std::fmod (x / 900.0f + j * 0.03f + t * 0.02f, 1.0f), 0.7f, 1.0f, 0.10f * edge * edge));
+        }
+        thickLine (p, c, 1.0f);
+    }
+    ofEnableBlendMode (OF_BLENDMODE_ALPHA);
+}
+
+void ofApp::aureoles (float t)
+{
+    // rippling rings of light around each circle on the string
+    ofEnableBlendMode (OF_BLENDMODE_ADD);
+    for (int i = 0; i < 5; ++i)
+    {
+        const auto d = discState (i, t);
+        for (int k = 0; k < 4; ++k)
+        {
+            std::vector<glm::vec2> p; std::vector<ofFloatColor> c;
+            const float base = d.z * (1.10f + 0.11f * k);
+            const float amp = 2.0f + 1.5f * k, fr = 5.0f + i + k * 2.0f;
+            for (int q = 0; q <= 160; ++q)
+            {
+                const float a = q / 160.0f * TWO_PI;
+                const float r = base + amp * std::sin (fr * a + t * (0.6f + 0.15f * k) * (k % 2 ? -1.0f : 1.0f) + i);
+                p.push_back ({ d.x + r * std::cos (a), d.y + r * std::sin (a) });
+                c.push_back (ofFloatColor::fromHsb (std::fmod (d.w + a / TWO_PI + t * 0.03f + 1.0f, 1.0f), 0.7f, 1.0f, 0.28f - 0.05f * k));
+            }
+            thickLine (p, c, 1.0f);
+        }
+    }
+    ofEnableBlendMode (OF_BLENDMODE_ALPHA);
+}
+
+// ================================================================================================ control signs
+void ofApp::glyph (int style, float cx, float cy, float r, float v, float hue, float t, int seed)
+{
+    auto rb = [&] (float u, float a = 1.0f, float b = 1.0f) { return ofFloatColor::fromHsb (std::fmod (hue + u + 2.0f, 1.0f), 0.75f, b, a); };
+    ofEnableBlendMode (OF_BLENDMODE_ADD);
+    switch (style)
+    {
+        case 0:   // GVTTA
+        {
+            const float R = r * (0.32f + 0.68f * v);
+            for (int layer = 5; layer >= 0; --layer)
+            {
+                ofMesh m; m.setMode (OF_PRIMITIVE_TRIANGLE_FAN);
+                const float sc = 1.0f + 0.22f * layer, al = layer == 0 ? 0.9f : 0.07f;
+                m.addVertex ({ cx, cy, 0 }); m.addColor (ofFloatColor (1, 0.97f, 0.92f, al));
+                for (int k = 0; k <= 64; ++k)
+                {
+                    const float a = k / 64.0f * TWO_PI;
+                    const float rr = R * sc * (1.0f + 0.16f * ofSignedNoise (std::cos (a) * 1.3f, std::sin (a) * 1.3f, t * 0.45f + seed));
+                    m.addVertex ({ cx + rr * std::cos (a), cy + rr * std::sin (a), 0 });
+                    m.addColor (rb (0.35f * (1.0f + std::sin (a + t * 0.3f)), al));
+                }
+                m.draw();
+            }
+            break;
+        }
+        case 1:   // SPIRA
+        {
+            const float turns = 0.4f + 3.4f * v;
+            std::vector<glm::vec2> p; std::vector<ofFloatColor> c;
+            for (int i = 0; i <= 260; ++i)
+            {
+                const float u = i / 260.0f;
+                const float a = u * turns * TWO_PI + t * 0.7f + seed;
+                const float rr = r * u * (1.0f + 0.05f * std::sin (t * 2.0f + u * 9.0f));
+                p.push_back ({ cx + rr * std::cos (a), cy + rr * std::sin (a) });
+                c.push_back (rb (u * 0.8f, 0.3f + 0.7f * u));
+            }
+            thickLine (p, c, 2.4f);
+            ofNoFill(); ofSetColor (rb (0, 0.12f)); ofDrawCircle (cx, cy, r); ofFill();
+            break;
+        }
+        case 2:   // FLOS
+        {
+            const int n = 7;
+            for (int k = 0; k < n; ++k)
+            {
+                const float a = k * TWO_PI / n + t * 0.15f + 0.12f * std::sin (t * 0.9f + k + seed);
+                const float len = r * (0.40f + 0.95f * v) * (0.88f + 0.12f * std::sin (t * 1.3f + k * 2.0f));
+                ofMesh m; m.setMode (OF_PRIMITIVE_TRIANGLE_FAN);
+                m.addVertex ({ cx, cy, 0 }); m.addColor (ofFloatColor (1, 0.97f, 0.92f, 0.5f));
+                for (int q = 0; q <= 24; ++q)
+                {
+                    const float s = q / 24.0f;
+                    const float along = len * std::sin (s * PI * 0.5f + PI * 0.5f * s);
+                    const float off = (s - 0.5f) * 1.3f;
+                    const float rr = len * std::sin (s * PI);
+                    (void) along;
+                    m.addVertex ({ cx + rr * std::cos (a + off), cy + rr * std::sin (a + off), 0 });
+                    m.addColor (rb ((float) k / n * 0.6f, 0.75f * (0.3f + 0.7f * std::sin (s * PI))));
+                }
+                m.draw();
+            }
+            break;
+        }
+        case 3:   // VNDA
+        {
+            for (int j = 0; j < 6; ++j)
+            {
+                const float base = r * (0.22f + 0.14f * j);
+                const float amp = v * r * 0.13f, fr = 3.0f + j;
+                std::vector<glm::vec2> p; std::vector<ofFloatColor> c;
+                for (int q = 0; q <= 120; ++q)
+                {
+                    const float a = q / 120.0f * TWO_PI;
+                    const float rr = base + amp * std::sin (fr * a + t * (1.0f + 0.25f * j) * (j % 2 ? -1 : 1) + seed);
+                    p.push_back ({ cx + rr * std::cos (a), cy + rr * std::sin (a) });
+                    c.push_back (rb (j / 6.0f * 0.7f + a / TWO_PI * 0.2f, 0.85f));
+                }
+                thickLine (p, c, 1.0f);
+            }
+            break;
+        }
+        case 4:   // NODVS
+        {
+            const float ratio = 1.0f + 2.0f * v;
+            std::vector<glm::vec2> p; std::vector<ofFloatColor> c;
+            for (int i = 0; i <= 500; ++i)
+            {
+                const float s = i / 500.0f * TWO_PI * 3.0f;
+                p.push_back ({ cx + r * 0.95f * std::sin (s + t * 0.35f + seed), cy + r * 0.95f * std::sin (ratio * s) });
+                c.push_back (rb (i / 500.0f * 0.9f, 0.75f));
+            }
+            thickLine (p, c, 1.0f);
+            break;
+        }
+        case 5:   // ORBITA
+        {
+            const float rr = r * (0.25f + 0.75f * v), rot = t * 0.25f + seed;
+            auto P = [&] (float a) { const float x = rr * std::cos (a), y = rr * 0.55f * std::sin (a); return glm::vec2 (cx + x * std::cos (rot) - y * std::sin (rot), cy + x * std::sin (rot) + y * std::cos (rot)); };
+            std::vector<glm::vec2> p; std::vector<ofFloatColor> c;
+            for (int q = 0; q <= 100; ++q) { p.push_back (P (q / 100.0f * TWO_PI)); c.push_back (rb (q / 100.0f, 0.15f)); }
+            thickLine (p, c, 0.8f);
+            const float a0 = t * 1.6f + seed;
+            p.clear(); c.clear();
+            for (int k = 0; k <= 60; ++k) { p.push_back (P (a0 - k * 0.05f)); c.push_back (rb (k / 60.0f * 0.5f, 1.0f - k / 60.0f)); }
+            thickLine (p, c, 2.2f);
+            glowCircle (P (a0).x, P (a0).y, 2.5f, ofFloatColor (1, 0.97f, 0.92f, 1), 4);
+            break;
+        }
+        case 6:   // FASCES
+        {
+            for (int j = 0; j < 9; ++j)
+            {
+                const float yo = (j - 4) * r * 0.2f;
+                const float xm = std::sqrt (std::max (0.0f, r * r - yo * yo));
+                std::vector<glm::vec2> p; std::vector<ofFloatColor> c;
+                for (int q = 0; q <= 50; ++q)
+                {
+                    const float x = -xm + 2 * xm * q / 50.0f;
+                    const float bend = v * r * 0.75f * (1.0f - (x / r) * (x / r));
+                    const float y = yo - bend + 1.8f * std::sin (x * 0.25f + t * 2.0f + j * 0.6f + seed);
+                    p.push_back ({ cx + x, cy + y + v * r * 0.35f });
+                    c.push_back (rb (j / 9.0f * 0.7f + x / r * 0.1f, 0.85f));
+                }
+                thickLine (p, c, 1.0f);
+            }
+            break;
+        }
+        default:  // MOIRE
+        {
+            const float d = v * r * 0.45f;
+            for (int fam = 0; fam < 2; ++fam)
+            {
+                const float ox = cx + (fam == 0 ? -d : d) + 1.5f * std::sin (t * 0.8f + fam + seed);
+                for (float rr = 2.5f; rr < r - d * 0.5f; rr += 2.6f)
+                {
+                    std::vector<glm::vec2> p; std::vector<ofFloatColor> c;
+                    for (int q = 0; q <= 60; ++q) { const float a = q / 60.0f * TWO_PI; p.push_back ({ ox + rr * std::cos (a), cy + rr * std::sin (a) }); c.push_back (rb (fam * 0.5f + rr / r * 0.3f, 0.32f)); }
+                    thickLine (p, c, 0.8f);
+                }
+            }
+            break;
+        }
+    }
+    ofEnableBlendMode (OF_BLENDMODE_ALPHA);
+}
+
+void ofApp::glyphControls (float t, ofFloatColor ink, ofFloatColor faint)
+{
+    static const char* L[] { "MODVS", "CLAVIS", "QVADRATICA", "CVBICA", "TERTIA", "PRIMVS", "SECVNDVS", "LIBRA", "DISPERSIO", "TVRBA", "ERRANS", "TREMOR" };
+    static const char* Rn[] { "DVX", "PHANTASMA", "PVLSVS", "SONDA", "VELVM", "ORTVS", "OCCASVS", "CAVERNA", "NEBVLA", "SOMNIVM", "NOX", "VOX" };
+    static const int LV[] { 1, 2, 300, 900, 450, 1200, 1500, 0, 35, 1, 0, 0 };
+    static const int RV[] { 0, 0, 100, 30, 0, 300, 1200, 15, 0, 60, 120, 6 };
+    for (int side = 0; side < 2; ++side)
+    {
+        const float x0 = side == 0 ? 50.0f : 850.0f;
+        text (side == 0 ? "MACROCOSMVS  \xC2\xB7  AER" : "MICROCOSMVS  \xC2\xB7  MENS", x0, 130, serifM, ink);
+        ofSetColor (ink); ofDrawLine (x0, 138, x0 + 300, 138);
+        for (int i = 0; i < 12; ++i)
+        {
+            const int col = i % 3, row = i / 3;
+            const float gx = x0 + 50 + col * 100, gy = 196 + row * 112;
+            const float val = 0.15f + 0.7f * (0.5f + 0.5f * std::sin ((float) i * 1.9f + (float) side * 3.0f));
+            glyph (glyphStyle, gx, gy, 26, val, (float) (i + side * 12) / 24.0f, t, i + side * 12);
+            text (side == 0 ? L[i] : Rn[i], gx, gy + 46, serifS, ink, 1);
+            const int v0 = side == 0 ? LV[i] : RV[i];
+            text (i < 2 && side == 0 ? (i == 0 ? "I" : "QDT") : roman (v0), gx, gy + 58, serifXS, faint, 1);
+        }
+    }
+}
+
+void ofApp::glyphSpecimens (float t)
+{
+    darkMode = true;
+    background ({ 1, 0, 0 }, t);
+    ofSetColor (6, 5, 12, 215); ofDrawRectangle (0, 0, 1200, 780);
+    lineStudies (t);
+    const ofFloatColor ink (0.95f, 0.92f, 0.86f); ofFloatColor faint = ink; faint.a = 0.55f;
+    shadowText = false;
+    text ("TABVLA  SIGNORVM", 600, 62, serifL, ink, 1);
+    text ("eight living controls  \xC2\xB7  drag up or down on a sign to change it  \xC2\xB7  values drift here so you can see them move", 600, 86, serifS, faint, 1);
+    for (int s = 0; s < 8; ++s)
+    {
+        const int col = s % 4, row = s / 4;
+        const float x0 = 40 + col * 285.0f, y0 = 130 + row * 315.0f;
+        text (roman (s + 1) + ".  " + glyphNames[s], x0 + 10, y0 + 18, serifM, ink);
+        text (glyphNotes[s], x0 + 10, y0 + 34, serifS, faint);
+        for (int k = 0; k < 3; ++k)
+        {
+            const float v = 0.5f + 0.47f * ofSignedNoise (t * 0.10f, s * 3.0f + k * 11.0f);
+            const float gx = x0 + 52 + k * 88, gy = y0 + 120 + (k == 1 ? 70 : 0);
+            glyph (s, gx, gy, 32, v, std::fmod (k * 0.33f + s * 0.11f, 1.0f), t, s * 3 + k);
+            static const char* lab[] { "QVADRATICA", "CVBICA", "SOMNIVM" };
+            text (lab[k], gx, gy + 54, serifXS, faint, 1);
+        }
+    }
+    text ("keys: w / W cycles the sign used on Lumen Noctis (6)  \xC2\xB7  e switches signs and sliders", 600, 764, serifS, faint, 1);
+}
+
 void ofApp::drawScene (int v, float t)
 {
     ofEnableAlphaBlending();
+    darkMode = v >= 5;
     if (v == 4) { specimens (t); return; }
+    if (v == 6) { glyphSpecimens (t); return; }
     const auto w = weightsFor (v, t);
     background (w, t);
+    if (darkMode) { lineStudies (t); aureoles (t); }
     overlay (w, t, v);
 }
 
 // ================================================================================================ app
 void ofApp::saveFrame (int v, float t, const std::string& path, float scale)
 {
-    ofFbo fbo; ofFboSettings s; s.width = (int) (1200 * scale); s.height = (int) (780 * scale); s.internalformat = GL_RGBA; s.numSamples = 4;
-    fbo.allocate (s);
+    static ofFbo fbo; static float fboScale = 0;
+    if (fboScale != scale) { ofFboSettings s; s.width = (int) (1200 * scale); s.height = (int) (780 * scale); s.internalformat = GL_RGB; s.numSamples = 4; fbo.allocate (s); fboScale = scale; }
     fbo.begin();
     ofClear (0, 0, 0, 255);
     ofPushMatrix(); ofScale (scale, scale);
     drawScene (v, t);
     ofPopMatrix();
     fbo.end();
-    ofPixels px; fbo.readToPixels (px);
-    ofSaveImage (px, path);
+    static ofPixels px; fbo.readToPixels (px);
+    ofSaveImage (px, path, OF_IMAGE_QUALITY_BEST);
 }
 
 void ofApp::draw()
 {
     if (! exportDir.empty())
     {
-        static const char* nm[] { "B1-lumen", "B3-stella", "B4-scintillae", "confluentia", "sliders" };
-        for (int v = 0; v < 5; ++v) saveFrame (v, 20.0f, exportDir + "/" + nm[v] + ".png", 2.0f);
-        for (int s = 0; s < 8; ++s) { sliderStyle = s; saveFrame (3, 30.0f + s * 2.0f, exportDir + "/in-place-" + ofToString (s + 1) + "-" + styleNames[s] + ".png", 1.0f); }
+        (void) 0;
+        for (int s = 0; s < 8; ++s) { glyphStyle = s; saveFrame (5, 30.0f + s * 2.0f, exportDir + "/noctis-" + ofToString (s + 1) + "-" + glyphNames[s] + ".png", 1.0f); }
+        saveFrame (5, 24.0f, exportDir + "/noctis.png", 2.0f);
+        saveFrame (6, 24.0f, exportDir + "/signa.png", 2.0f);
+        glyphs = false; sliderStyle = 1; saveFrame (5, 26.0f, exportDir + "/noctis-with-orbis-sliders.png", 1.0f); glyphs = true;
         ofExit (0);
         return;
     }
     if (! framesDir.empty())
     {
-        static const char* nm[] { "lumen", "stella", "scintillae", "confluentia", "sliders" };
-        const int fps = 30, n = (int) (framesSeconds * fps);
-        for (int v = 0; v < 5; ++v)
+        const int fps = 30;
+        // noctis: 32 s, the sign changes every 4 s;  signa: 12 s
+        for (int v : { 5, 6 })
         {
-            if (v == 3) sliderStyle = 1;
-            const std::string dir = framesDir + "/" + nm[v];
+            const std::string dir = framesDir + "/" + (v == 5 ? "noctis" : "signa");
             ofDirectory::createDirectory (dir, false, true);
-            const int frames = v == 3 ? 48 * fps : n;   // one full morph cycle, in real time
+            const int frames = (v == 5 ? 32 : (int) framesSeconds) * fps;
             for (int f = 0; f < frames; ++f)
             {
-                const float t = v == 3 ? (float) f / fps : 10.0f + (float) f / fps;
-                saveFrame (v, t, dir + "/" + ofToString (f, 5, '0') + ".png", 1.0f);
+                const float t = 10.0f + (float) f / fps;
+                if (v == 5) glyphStyle = (f / (4 * fps)) % 8;
+                saveFrame (v, t, dir + "/" + ofToString (f, 5, '0') + ".jpg", 1.0f);
             }
         }
         ofExit (0);
@@ -607,7 +886,10 @@ void ofApp::draw()
 
 void ofApp::keyPressed (int key)
 {
-    if (key >= '1' && key <= '5') view = key - '1';
+    if (key >= '1' && key <= '7') view = key - '1';
+    if (key == 'w') glyphStyle = (glyphStyle + 1) % 8;
+    if (key == 'W') glyphStyle = (glyphStyle + 7) % 8;
+    if (key == 'e') glyphs = ! glyphs;
     if (key == 'q') sliderStyle = (sliderStyle + 1) % 8;
     if (key == 'Q') sliderStyle = (sliderStyle + 7) % 8;
     if (key == ' ') { paused = ! paused; tPaused = ofGetElapsedTimef(); }

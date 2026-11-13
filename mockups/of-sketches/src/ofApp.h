@@ -2,7 +2,8 @@
 #include "ofMain.h"
 
 // Oneirophone · Monochordum, moving rainbow sketches (openFrameworks).
-// 1 Lumen · 2 Stella · 3 Scintillae · 4 Confluence (morphs 1 > 2 > 3) · 5 slider specimens
+// 1 Lumen · 2 Stella · 3 Scintillae · 4 Confluence · 5 slider specimens · 6 Lumen Noctis (dark) · 7 control signs
+// w / W cycles the control sign · e toggles signs and sliders in Noctis
 // q / Q cycles the slider style · space pauses · s saves a 2x still
 // --export <dir>   stills;   --frames <dir> <seconds>   numbered frames of every view for video
 class ofApp : public ofBaseApp
@@ -24,6 +25,12 @@ private:
     void overlay (glm::vec3 w, float t, int view);
     void controls (glm::vec3 w, float t, ofFloatColor ink, ofFloatColor faint);
     void specimens (float t);
+    void glyph (int style, float cx, float cy, float r, float v, float hue, float t, int seed);
+    void glyphControls (float t, ofFloatColor ink, ofFloatColor faint);
+    void glyphSpecimens (float t);
+    void lineStudies (float t);
+    void aureoles (float t);
+    glm::vec4 discState (int i, float t) const;
     void slider (int style, float x, float y, float width, float value, float hue, float t, ofFloatColor ink, ofFloatColor faint, int seed);
     void thickLine (const std::vector<glm::vec2>& pts, const std::vector<ofFloatColor>& cols, float width);
     void glowCircle (float x, float y, float r, ofFloatColor c, int layers = 6);
@@ -33,8 +40,9 @@ private:
 
     ofShader shader;
     ofTrueTypeFont serifL, serifM, serifS, serifXS;
-    int view = 3, sliderStyle = 1;
-    bool paused = false, shadowText = false;
+    int view = 5, sliderStyle = 1;
+    bool paused = false, shadowText = false, darkMode = false, glyphs = true;
+    int glyphStyle = 0;
     float tPaused = 0;
     std::vector<float> primaries { 1200, 1500, 2250 };
     std::vector<Tone> tones { { 300, "f2 - f1", 0.51f }, { 900, "2f1 - f2", 0.42f }, { 450, "f1 + f2 - f3", 0.31f },
