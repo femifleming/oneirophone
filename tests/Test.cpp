@@ -119,6 +119,36 @@ void tests()
         auto rel = run (p, sr, 0.1, 69, 0.0);
         (void) rel;
     }
+    // on-screen / computer keyboard notes reach the engine (MidiKeyboardState is merged in processBlock)
+    {
+        OneiroProcessor p; p.setPlayConfigDetails (0, 2, sr, 256); p.prepareToPlay (sr, 256);
+        set (p, "cavern", 0); set (p, "attack", 0.01f); set (p, "key", (float) kQDT);
+        p.keyboard.noteOn (1, 69, 1.0f);
+        auto b = run (p, sr, 1.0);
+        const int a = (int) (0.5 * sr), z = (int) sr;
+        check (toneLevel (b, 0, a, z, sr, 1640) > 0.05f, "keyboard component note A4 plays 1640 Hz");
+        p.keyboard.noteOff (1, 69, 0.0f);
+        set (p, "release", 0.05f);
+        b = run (p, sr, 0.5);
+        check (b.getMagnitude (0, (int) (0.3 * sr), (int) (0.2 * sr)) < 1e-3f, "note off releases the voice");
+    }
+    // pitch bend and sustain pedal
+    {
+        OneiroProcessor p; p.setPlayConfigDetails (0, 2, sr, 256); p.prepareToPlay (sr, 256);
+        set (p, "cavern", 0); set (p, "attack", 0.01f); set (p, "release", 0.05f); set (p, "key", (float) kQDT);
+        juce::MidiBuffer m; juce::AudioBuffer<float> b (2, 256);
+        m.addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 0);
+        m.addEvent (juce::MidiMessage::noteOn (1, 69, (juce::uint8) 100), 1);
+        m.addEvent (juce::MidiMessage::noteOff (1, 69), 2);
+        p.processBlock (b, m);
+        auto held = run (p, sr, 0.6);
+        check (held.getMagnitude (0, (int) (0.4 * sr), (int) (0.2 * sr)) > 0.05f, "sustain pedal holds a released note");
+        juce::MidiBuffer m2; m2.addEvent (juce::MidiMessage::pitchWheel (1, 16383), 0);
+        p.processBlock (b, m2);
+        auto bent = run (p, sr, 0.8);
+        // +2 semitones on the QDT: 440 * 2^(2/12) = 493.9 -> f1 = 1693.9
+        check (toneLevel (bent, 0, (int) (0.4 * sr), (int) (0.8 * sr), sr, 1693.9f) > 0.05f, "pitch bend +2 moves the ear tone a whole tone");
+    }
     // every preset renders finite audio
     {
         for (int i = 0; i < (int) OneiroProcessor::presets().size(); ++i)
@@ -174,7 +204,7 @@ void shot (const juce::File& file, int preset, int note, float scale)
     set (p, "dreamCycle", 10);
     run (p, 48000, 3.2, note);   // let envelopes, display and the night advance
     std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
-    ed->setSize (layout::width, layout::height);
+    ed->setSize (OneiroCanvas::W, OneiroCanvas::H);
 
     auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, scale);
     file.deleteFile();

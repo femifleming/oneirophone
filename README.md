@@ -9,8 +9,11 @@ predicts what the ear will make (power-series model, salience from the dissertat
 the pieces: pulsation threshold, masking noise, beating clusters, drift, tremor, cavern reverb, blur delay, and a compressed night
 of sleep (hypnogram + EEG bands) that moves the sound.
 
-Look: static plates drawn with [Ronin](https://github.com/hundredrabbits/Ronin) (`art/*.lisp`, rendered by `art/make_art.py`
-through Ronin's own interpreter in headless Chrome); the living ear in plate ii is a field of contour lines after Zach Lieberman's line studies.
+Look: a dark, mirror-symmetric page in the style of the dissertation's own tables and figures. Parameters are numbered tables
+(the right-hand ones mirrored), heat-shaded like Tables 3.5-3.8; the centre axis carries live figures (every distortion product
+in the colours of Fig. 2.1, the ear tones against the 0.229 detection threshold, the night); a keyboard runs along the foot and
+plays from the mouse or the computer keys A-K, so the stand-alone app needs no controller. Earlier visual studies (Ronin plates,
+openFrameworks sketches, academic mockups) are kept in `art/` and `mockups/`.
 
 Manual: `docs/manual/Oneirophone Manual.pdf` (`python3 docs/manual/make.py`).
 

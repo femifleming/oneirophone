@@ -5,359 +5,320 @@
 <title>Oneirophone Manual</title>
 <style>
   @page { size: A4; margin: 0; }
-  :root { --bg:#000; --high:#fff; --med:#8a8a8a; --low:#4a4a4a; --faint:#1e1e1e; --teal:#72dec2; --amber:#ffb545; }
+  :root { --paper:#0f0f10; --ink:#e9e6df; --faint:#8d8a84; --cap:#cfccc5; --red:#ff5a4e; --grid:#3a3a3a; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--high); font-family: Menlo, monospace; font-size: 9.6pt; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .page { width: 210mm; height: 297mm; padding: 16mm 16mm 14mm; position: relative; page-break-after: always; overflow: hidden;
-          background-image: radial-gradient(circle, #262626 0.6px, transparent 0.8px); background-size: 5.3mm 5.3mm; background-position: 2.6mm 2.6mm; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.5;
+               -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 20mm 22mm 18mm; position: relative; page-break-after: always; overflow: hidden; }
   .page:last-child { page-break-after: auto; }
-  .frame { position: absolute; inset: 9mm; border: 0.6pt solid var(--low); pointer-events: none; }
-  .frame::before, .frame::after { content: ""; position: absolute; width: 10px; height: 10px; }
-  .cross { position: absolute; width: 11px; height: 11px; }
-  .cross::before, .cross::after { content: ""; position: absolute; background: var(--high); }
-  .cross::before { left: 5px; top: 0; width: 1px; height: 11px; } .cross::after { top: 5px; left: 0; height: 1px; width: 11px; }
-  .tl { left: calc(9mm - 5px); top: calc(9mm - 5px); } .tr { right: calc(9mm - 6px); top: calc(9mm - 5px); }
-  .bl { left: calc(9mm - 5px); bottom: calc(9mm - 6px); } .br { right: calc(9mm - 6px); bottom: calc(9mm - 6px); }
-  .folio { position: absolute; bottom: 11mm; left: 16mm; right: 16mm; display: flex; justify-content: space-between; color: var(--low); font-size: 7.5pt; }
-  h1 { font-weight: normal; letter-spacing: 0.5em; font-size: 22pt; margin: 0 0 4mm; }
-  h2 { font-weight: normal; font-size: 12pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 0.6pt solid var(--faint); display: flex; align-items: center; gap: 3mm; }
-  h2::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--teal)); display: inline-block; }
-  h2 .sub { margin-left: auto; color: var(--med); font-size: 8.5pt; }
-  h3 { font-weight: normal; font-size: 9.6pt; color: var(--med); margin: 5mm 0 1.5mm; text-transform: lowercase; }
-  p { margin: 0 0 2.6mm; }
-  .med { color: var(--med); } .low { color: var(--low); } .teal { color: var(--teal); } .amber { color: var(--amber); }
-  img { display: block; max-width: 100%; }
-  .shot { border: 0.6pt solid var(--low); }
-  figure { margin: 0 0 4mm; } figcaption { color: var(--med); font-size: 7.8pt; margin-top: 1.5mm; }
-  table { border-collapse: collapse; width: 100%; margin: 1mm 0 4mm; font-size: 8.6pt; }
-  td, th { text-align: left; padding: 1.2mm 2mm 1.2mm 0; border-bottom: 0.5pt solid var(--faint); vertical-align: top; }
-  th { color: var(--med); font-weight: normal; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
-  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; }
-  .eq { color: var(--teal); white-space: nowrap; }
-  .box { border: 0.6pt solid var(--low); padding: 3mm 4mm; margin: 2mm 0 4mm; }
-  .warn { border-color: var(--amber); }
-  .num { display: inline-block; width: 5mm; color: var(--amber); }
-  ul { margin: 0 0 3mm; padding-left: 4mm; } li { margin-bottom: 1mm; }
-  .tight { font-size: 8.5pt; line-height: 1.45; } .tight p { margin-bottom: 2mm; } .tight h3 { margin-top: 3.5mm; }
-  .bar { display: inline-block; height: 6px; background: var(--teal); vertical-align: middle; }
+  .run { position: absolute; top: 9mm; left: 22mm; right: 22mm; display: flex; justify-content: space-between; font-size: 9pt; border-bottom: 0.6pt solid var(--ink); padding-bottom: 2pt; }
+  .folio { position: absolute; bottom: 9mm; left: 0; right: 0; text-align: center; font-size: 9pt; color: var(--faint); }
+  h1 { font-size: 13pt; font-weight: bold; letter-spacing: .03em; margin: 2mm 0 4mm; }
+  h2 { font-size: 11pt; font-weight: bold; margin: 5mm 0 2mm; }
+  p { margin: 0 0 3mm; text-align: justify; hyphens: auto; }
+  p.ind { text-indent: 8mm; }
+  .cap { font-style: italic; font-size: 9pt; color: var(--cap); line-height: 1.35; margin: 1.5mm 0 5mm; }
+  .cap.c { text-align: center; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin-top: 1mm; }
+  th, td { border: 0.5pt solid var(--ink); padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+  th { font-weight: bold; text-align: center; }
+  td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.s { font-style: italic; text-align: center; white-space: nowrap; }
+  td.i { font-style: italic; color: var(--faint); }
+  img { display: block; max-width: 100%; border: 0.5pt solid #333; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+  .eq { text-align: center; font-style: italic; margin: 2mm 0 3mm; }
+  .box { border: 0.6pt solid var(--ink); padding: 3mm 4mm; margin: 2mm 0 4mm; }
+  .warn { border-color: var(--red); }
+  sub { font-size: 72%; line-height: 0; }
+  .toc td { border: none; padding: 0.6mm 0; } .toc td.n { color: var(--faint); }
+  .title { text-align: center; }
 </style>
 </head>
 <body>
 
-<!-- 1 cover -->
-<section class="page">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <div style="margin-top: 22mm;">
-    <h1>ONEIROPHONE</h1>
-    <p class="med" style="font-size: 11pt;">an instrument of difference tones</p>
-    <p class="low">VST3 · VST2 · AU · stand-alone app &nbsp;·&nbsp; version 1.0</p>
+<!-- 1 title -->
+<section class="page title">
+  <div style="margin-top: 38mm; font-size: 22pt; letter-spacing: .35em;">ONEIROPHONE</div>
+  <div style="font-size: 12pt; margin-top: 3mm;">An Instrument of Difference Tones</div>
+  <div style="font-size: 10pt; color: var(--faint); margin-top: 2mm;">User manual &middot; version 1.1 &middot; VST3, VST2, AU and stand-alone application</div>
+  <img src="img/icon.png" style="width: 52mm; margin: 22mm auto 20mm; border: none;">
+  <div style="text-align: left; width: 140mm; margin: 0 auto;">
+    <div style="font-weight: bold; text-align: center; margin-bottom: 2mm;">Abstract</div>
+    <p class="ind">Difference tones are frequency components produced within the ear by the interaction of the tones that reach it. They are not present
+    in the air, yet under the right conditions they are audible and seem to sound inside the head. Oneirophone is a MIDI instrument built on
+    A. Chechile&rsquo;s dissertation <i>Practical Applications of Difference Tones in Electronic Music Composition and Synthesis</i> (Stanford, 2020).
+    It solves the acoustic primary tones that evoke the difference tones one asks for, predicts the ear tones a set of primaries will produce, and
+    displays the result in the manner of the dissertation&rsquo;s own tables and figures.</p>
   </div>
-  <img src="img/icon.png" style="width: 92mm; margin: 22mm auto 18mm;">
-  <div style="position: absolute; bottom: 30mm; left: 16mm; right: 16mm;">
-    <p class="med">Two sine tones play in the room. A third, fourth, fifth tone appears that is not in the room at all: your ear makes it,
-    and you hear it inside your head. Oneirophone is built to play those tones.</p>
-    <p class="low">After Alex Chechile, <i>Practical Applications of Difference Tones in Electronic Music Composition and Synthesis</i>,
-    Stanford University, 2020 (CC BY-NC 3.0). Artwork drawn with Ronin by Hundred Rabbits; the living ear after Zach Lieberman's line studies.</p>
-  </div>
-  <div class="folio"><span>oneirophone manual</span><span>1</span></div>
+  <div class="folio">i</div>
 </section>
 
-<!-- 2 what -->
+<!-- 2 contents + intro -->
 <section class="page">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2>what you are listening for <span class="sub">difference tones</span></h2>
-  <p>The inner ear is not linear. When two tones <span class="amber">f1</span> and <span class="amber">f2</span> (f1 &lt; f2) reach it together,
-  the cochlea itself produces new frequencies: <i>distortion products</i>, also called difference tones, combination tones or ear tones.
-  They can be measured in the ear canal (that is how otoacoustic-emission hearing tests work) and, under the right conditions, you hear them.
-  Helmholtz described the feeling as "a mechanical tingling in the ear".</p>
-  <p>Chechile models the ear as a power series. The quadratic term gives the
-  <span class="teal">quadratic difference tone (QDT) f2&minus;f1</span>; the cubic term gives the
-  <span class="teal">cubic difference tone (CDT) 2f1&minus;f2</span>. These two are the most audible. With three primaries there are more:
-  f3&minus;f2, f3&minus;f1, f1+f2&minus;f3, 2f1&minus;f3, 2f2&minus;f3.</p>
-  <div class="box">
-    <p style="margin:0">Example from the dissertation: primaries at <span class="amber">1600 Hz</span> and <span class="amber">2100 Hz</span>.
-    Nothing in the room sounds at <span class="teal">500 Hz (2100&minus;1600)</span> or <span class="teal">1100 Hz (2&middot;1600&minus;2100)</span>,
-    yet you hear both. Oneirophone works backwards: you ask for the ear tones, it computes the primaries.</p>
-  </div>
-
-  <h3>how audible each class is</h3>
-  <p class="med">Chechile's listening study tested nine classes with primaries between 519 and 2489 Hz. The mean discrimination index
-  (average of his two groups) is used by Oneirophone as the <i>salience</i> of each predicted ear tone: it sets the size of the dots in the ear,
-  how strongly each ear tone ripples it, and the level of the phantom tones. Below 0.23 the class was not reliably detected.</p>
-  <table>
-    <tr><th>class</th><th>primaries</th><th>index</th><th></th></tr>
-    <tr><td>f2&minus;f1</td><td>two</td><td>0.513</td><td><span class="bar" style="width: 51mm"></span></td></tr>
-    <tr><td>f3&minus;f2</td><td>three</td><td>0.453</td><td><span class="bar" style="width: 45mm"></span></td></tr>
-    <tr><td>2f1&minus;f2</td><td>two</td><td>0.421</td><td><span class="bar" style="width: 42mm"></span></td></tr>
-    <tr><td>f2&minus;f1</td><td>three</td><td>0.339</td><td><span class="bar" style="width: 34mm"></span></td></tr>
-    <tr><td>2f1&minus;f2</td><td>three</td><td>0.337</td><td><span class="bar" style="width: 34mm"></span></td></tr>
-    <tr><td>f1+f2&minus;f3</td><td>three</td><td>0.305</td><td><span class="bar" style="width: 30mm"></span></td></tr>
-    <tr><td>f3&minus;f1</td><td>three</td><td>0.256</td><td><span class="bar" style="width: 26mm"></span></td></tr>
-    <tr class="med"><td>2f2&minus;f3</td><td>three</td><td>0.146</td><td><span class="bar" style="width: 15mm; background: var(--low)"></span></td></tr>
-    <tr class="med"><td>2f1&minus;f3</td><td>three</td><td>0.113</td><td><span class="bar" style="width: 11mm; background: var(--low)"></span></td></tr>
+  <div class="run"><span>ONEIROPHONE</span><span>Contents</span></div>
+  <h1>Contents</h1>
+  <table class="toc">
+    <tr><td>1&nbsp;&nbsp;Difference tones</td><td class="n">1</td></tr>
+    <tr><td>2&nbsp;&nbsp;Installation and first sounds</td><td class="n">2</td></tr>
+    <tr><td>3&nbsp;&nbsp;The page</td><td class="n">3</td></tr>
+    <tr><td>4&nbsp;&nbsp;Primary tones (Tables 1 and 2)</td><td class="n">4</td></tr>
+    <tr><td>5&nbsp;&nbsp;Distortion products (Figures 1 and 2)</td><td class="n">5</td></tr>
+    <tr><td>6&nbsp;&nbsp;Listening (Tables 3 and 4)</td><td class="n">6</td></tr>
+    <tr><td>7&nbsp;&nbsp;Sleep (Figure 3)</td><td class="n">7</td></tr>
+    <tr><td>8&nbsp;&nbsp;MIDI implementation and presets</td><td class="n">8</td></tr>
+    <tr><td>9&nbsp;&nbsp;Editing values, automation, references</td><td class="n">9</td></tr>
   </table>
-  <p class="med">Cubic tones also depend on the ratio f2/f1: they are strongest near 1.22 (the ratio used in hearing tests) and fade above about 1.5.
-  Quadratic tones hardly care about the ratio. Oneirophone's prediction includes both effects.</p>
-  <div class="folio"><span>oneirophone manual</span><span>2</span></div>
+  <h1 style="margin-top: 9mm;">1&nbsp;&nbsp;DIFFERENCE TONES</h1>
+  <p class="ind">When two tones f<sub>1</sub> &lt; f<sub>2</sub> reach the inner ear together, its nonlinear response produces additional frequencies. A power
+  series expansion of the input predicts them (Ch. 2): the quadratic term yields the <i>quadratic difference tone</i> (QDT) f<sub>2</sub> &minus; f<sub>1</sub>,
+  and the cubic term yields the <i>cubic difference tone</i> (CDT) 2f<sub>1</sub> &minus; f<sub>2</sub>. These two are the most audible. With a third primary
+  further classes appear.</p>
+  <p class="ind">Chechile&rsquo;s listening study (Ch. 3) measured how reliably nine classes were detected. Table 1.1 gives the mean discrimination index of each
+  class, averaged over his two groups. Oneirophone uses these values as the <i>salience</i> of each predicted ear tone; classes below 0.229 were not reliably
+  detected. Cubic tones also weaken as the ratio f<sub>2</sub>/f<sub>1</sub> grows beyond about 1.25, while quadratic tones are nearly independent of it;
+  the predictions include both effects.</p>
+  <table style="width: 82%; margin: 2mm auto 0;">
+    <tr><th>Class</th><th>Primaries</th><th>Mean index</th><th>Above threshold</th></tr>
+    <tr><td>f<sub>2</sub> &minus; f<sub>1</sub></td><td>two</td><td class="n" style="background:#8e2018">0.513</td><td>yes</td></tr>
+    <tr><td>f<sub>3</sub> &minus; f<sub>2</sub></td><td>three</td><td class="n" style="background:#7f1e17">0.453</td><td>yes</td></tr>
+    <tr><td>2f<sub>1</sub> &minus; f<sub>2</sub></td><td>two</td><td class="n" style="background:#771c16">0.421</td><td>yes</td></tr>
+    <tr><td>f<sub>2</sub> &minus; f<sub>1</sub></td><td>three</td><td class="n" style="background:#611a14">0.339</td><td>yes</td></tr>
+    <tr><td>2f<sub>1</sub> &minus; f<sub>2</sub></td><td>three</td><td class="n" style="background:#611a14">0.337</td><td>yes</td></tr>
+    <tr><td>f<sub>1</sub> + f<sub>2</sub> &minus; f<sub>3</sub></td><td>three</td><td class="n" style="background:#581813">0.305</td><td>yes</td></tr>
+    <tr><td>f<sub>3</sub> &minus; f<sub>1</sub></td><td>three</td><td class="n" style="background:#4b1612">0.256</td><td>yes</td></tr>
+    <tr><td>2f<sub>2</sub> &minus; f<sub>3</sub></td><td>three</td><td class="n" style="background:#2e1311">0.146</td><td>no</td></tr>
+    <tr><td>2f<sub>1</sub> &minus; f<sub>3</sub></td><td>three</td><td class="n" style="background:#271210">0.113</td><td>no</td></tr>
+  </table>
+  <div class="cap c">Table 1.1. Mean discrimination index per difference tone class (after Chechile 2020, Table 3.4). Shading as on the instrument: dark to red with the value.</div>
+  <div class="folio">1</div>
 </section>
 
-<!-- 3 listening -->
+<!-- 3 install -->
 <section class="page">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2 style="--dot: var(--amber)">first sounds <span class="sub">getting started</span></h2>
-  <div class="cols">
+  <div class="run"><span>ONEIROPHONE</span><span>2 Installation and first sounds</span></div>
+  <h1>2&nbsp;&nbsp;INSTALLATION AND FIRST SOUNDS</h1>
+  <table>
+    <tr><th>Format</th><th>Location</th><th>Use</th></tr>
+    <tr><td>VST3</td><td>~/Library/Audio/Plug-Ins/VST3/Oneirophone.vst3</td><td>instrument in Live, Bitwig, Reaper, Cubase &hellip;</td></tr>
+    <tr><td>VST2</td><td>~/Library/Audio/Plug-Ins/VST/Oneirophone.vst</td><td>hosts without VST3</td></tr>
+    <tr><td>AU</td><td>~/Library/Audio/Plug-Ins/Components/Oneirophone.component</td><td>Logic Pro, GarageBand, MainStage</td></tr>
+    <tr><td>Application</td><td>~/Applications/Oneirophone.app</td><td>stand-alone desktop instrument</td></tr>
+  </table>
+  <div class="cap c">Table 2.1. Installed formats. Universal binaries for Apple silicon and Intel.</div>
+  <h2>2.1&nbsp;&nbsp;As a plug-in instrument</h2>
+  <p class="ind">Insert Oneirophone on an instrument (MIDI) track. It has no audio input and a stereo output. Notes from the track, a controller or a MIDI clip play it;
+  every parameter can be automated. In Logic it appears under <i>AU Instruments &rsaquo; FreakiePie</i>.</p>
+  <h2>2.2&nbsp;&nbsp;As a stand-alone application</h2>
+  <p class="ind">Open <i>Oneirophone.app</i>. The <b>drone</b> is on at launch, so two tones (1600 and 2000 Hz) sound at once; listen beneath them for 400 Hz and 1200 Hz.
+  The <b>Options</b> button at the top left opens <i>Audio/MIDI Settings</i>: choose the output device and enable any MIDI inputs there. Without a controller,
+  play the keyboard along the foot of the page with the mouse, or with the computer keys A W S E D F T G Y H U J K (one octave from middle C).
+  Click the keyboard once so that it receives the keys.</p>
+  <h2>2.3&nbsp;&nbsp;Listening</h2>
+  <p class="ind">Loudspeakers give the strongest effect, and head movement changes what is heard. On headphones keep <i>stereo spread</i> low: if f<sub>1</sub>
+  reaches only one ear and f<sub>2</sub> only the other, no difference tones arise (one hears binaural beating instead). Cupping the hands behind the ears
+  strengthens the ear tones. Keep other sounds out of the range below the primaries; they mask the ear tones.</p>
+  <div class="box warn"><b>Hearing.</b> Difference tones require fairly loud, sustained high tones. Use moderate levels and short sessions, and stop if the sound is
+  uncomfortable. The output limiter is a gain control and adds no distortion of its own, but no level is safe for every listener and every system.</div>
+  <p class="ind">Oneirophone never places acoustic energy at the ear-tone frequencies unless asked to (guide, probe and phantom tones, &sect;6).</p>
+  <div class="folio">2</div>
+</section>
+
+<!-- 4 the page -->
+<section class="page">
+  <div class="run"><span>ONEIROPHONE</span><span>3 The page</span></div>
+  <h1>3&nbsp;&nbsp;THE PAGE</h1>
+  <img src="img/three.png">
+  <div class="cap c">Figure 3.1. The instrument with the preset <i>Three-tone chord</i> sounding.</div>
+  <p class="ind">The window is laid out as a page of the dissertation and is mirror-symmetric about its centre. The <b>left column</b> holds the primary tones:
+  the mode list and Tables 1 and 2. The <b>right column</b> holds the listening aids, envelope and space: the key list and Tables 3 and 4. The right column is
+  the mirror image of the left, so its tables read <i>Unit &middot; Value &middot; Sym. &middot; Parameter</i>. Down the <b>centre axis</b> are the live
+  figures: every distortion product (Figure 1), the ear tones against the detection threshold (Figure 2) and the night (Figure 3). The <b>keyboard</b> (Figure 4)
+  runs across the foot.</p>
+  <p class="ind">The header carries the preset (&lsaquo; name &rsaquo;; click the name for the list), the <b>drone</b> switch and the <b>output</b> level. The
+  footer shows a line of help for whatever is under the mouse.</p>
+  <div class="folio">3</div>
+</section>
+
+<!-- 5 primary tones -->
+<section class="page">
+  <div class="run"><span>ONEIROPHONE</span><span>4 Primary tones</span></div>
+  <h1>4&nbsp;&nbsp;PRIMARY TONES</h1>
+  <div class="two" style="grid-template-columns: 62mm 1fr;">
+    <div><img src="img/c-left.png"><div class="cap c">Figure 4.1. The left column.</div></div>
     <div>
-      <h3>install</h3>
+      <p class="ind">The <b>mode</b> decides how the primaries are found. Modes 1&ndash;5 are the unit generators of Chechile&rsquo;s Ear Tone Toolbox (Ch. 4);
+      mode 6 is its spectrum generator; mode 7 is the scale of <i>On the Sensations of Tone VII</i> (Table 5.1). Table 1 changes with the mode, always in eight
+      rows: the values you set (shaded), the values solved from them (italic) and the key octave.</p>
       <table>
-        <tr><td>VST3</td><td class="med">~/Library/Audio/Plug-Ins/VST3</td></tr>
-        <tr><td>VST2</td><td class="med">~/Library/Audio/Plug-Ins/VST</td></tr>
-        <tr><td>AU</td><td class="med">~/Library/Audio/Plug-Ins/Components</td></tr>
-        <tr><td>app</td><td class="med">~/Applications/Oneirophone.app</td></tr>
+        <tr><th>Mode</th><th>You set</th><th>Solved</th></tr>
+        <tr><td>1 DiffTone</td><td>f<sub>Q</sub>, f<sub>C</sub></td><td class="s">f<sub>1</sub> = f<sub>Q</sub> + f<sub>C</sub>, f<sub>2</sub> = 2f<sub>Q</sub> + f<sub>C</sub></td></tr>
+        <tr><td>2 f<sub>1</sub> ratio</td><td>f<sub>1</sub>, r</td><td class="s">f<sub>2</sub> = r f<sub>1</sub></td></tr>
+        <tr><td>3 f<sub>1</sub> half</td><td>f<sub>1</sub> and f<sub>Q</sub> or f<sub>C</sub></td><td class="s">f<sub>2</sub> = f<sub>1</sub> + f<sub>Q</sub> or 2f<sub>1</sub> &minus; f<sub>C</sub></td></tr>
+        <tr><td>4 f<sub>2</sub> half</td><td>f<sub>2</sub> and f<sub>Q</sub> or f<sub>C</sub></td><td class="s">f<sub>1</sub> = f<sub>2</sub> &minus; f<sub>Q</sub> or (f<sub>C</sub> + f<sub>2</sub>)/2</td></tr>
+        <tr><td>5 Three-tone</td><td>f<sub>Q</sub>, f<sub>C</sub>, f<sub>C2</sub></td><td class="s">f<sub>3</sub> = f<sub>1</sub> + f<sub>2</sub> &minus; f<sub>C2</sub></td></tr>
+        <tr><td>6 DP spectrum</td><td>f<sub>1</sub>, f<sub>0</sub>, n</td><td class="s">f<sub>k</sub> = (k &minus; 1) f<sub>0</sub> + f<sub>1</sub></td></tr>
+        <tr><td>7 Scale VII</td><td>note 1&ndash;33</td><td class="s">from Table 5.1, CDT 1200 Hz</td></tr>
       </table>
-      <p>It is an instrument (a synth) with a stereo output and MIDI input. Universal binary, Apple silicon and Intel.</p>
-      <h3>the first minute</h3>
-      <p><span class="num">1</span>Open the app. The <b>drone</b> button is lit, so it sounds straight away: two tones at 1600 and 2000 Hz.</p>
-      <p><span class="num">2</span>Turn the level up until the tones are clear but not unpleasant.</p>
-      <p><span class="num">3</span>Listen <i>under</i> the two high tones. A lower tone at 400 Hz (G4) and a quieter one at 1200 Hz sit inside your head.</p>
-      <p><span class="num">4</span>Move <b>QDT f2&minus;f1</b>. The high tones barely seem to move; the low tone in your head does.</p>
-      <p><span class="num">5</span>Turn the drone off and play MIDI keys: by default a key sets the QDT, so you play a melody that exists only in the ear.</p>
-    </div>
-    <div>
-      <h3>loudspeakers or headphones</h3>
-      <p>Both work. Loudspeakers give the strongest effect and let the tones change as you move your head. On headphones keep
-      <b>spread</b> low: if f1 goes only to the left ear and f2 only to the right, the cochlea never receives both and makes no difference tones
-      (you hear binaural beating instead).</p>
-      <h3>tips from the dissertation</h3>
-      <ul>
-        <li>Cup your hands around your ears: the ear tones get louder.</li>
-        <li>Move your head or walk around the room; ear tones appear, vanish and change.</li>
-        <li>Keep other sounds out of the range below the primaries; they mask the ear tones.</li>
-        <li>Spreading primaries over separate speakers also keeps the speakers themselves from distorting.</li>
-        <li>If it is uncomfortable, stop, or plug one ear.</li>
-      </ul>
-      <div class="box warn">
-        <p style="margin:0"><span class="amber">Hearing.</span> Ear tones need fairly loud, steady high tones. Use moderate levels and short sessions.
-        The output has a limiter but no level is "safe" for every listener and every system.</p>
-      </div>
-      <p class="med">Oneirophone never adds any acoustic energy at the ear-tone frequencies unless you ask for it (guide, probe, phantom).
-      Its output limiter is a gain control, not a waveshaper, so it does not create combination tones of its own.</p>
+      <div class="cap c">Table 4.1. The seven modes.</div>
+      <p class="ind">The <b>key list</b> (right column, top) chooses what a MIDI key sets: nothing, f<sub>Q</sub>, f<sub>C</sub>, f<sub>C2</sub> or f<sub>1</sub>.
+      The default plays the quadratic tone, so a melody played on the keys is heard as ear tones. <i>Key octave</i> shifts what the keys set. If a request cannot
+      be met (for instance f<sub>3</sub> would fall below f<sub>2</sub>), the voice falls silent and a red note appears above Figure 2.</p>
     </div>
   </div>
-  <div class="folio"><span>oneirophone manual</span><span>3</span></div>
-</section>
-
-<!-- 4 overview -->
-<section class="page">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2 style="--dot: var(--high)">the window <span class="sub">five plates</span></h2>
-  <figure><img class="shot" src="img/three.png"><figcaption>Three-tone chord preset, sounding, with the night running.</figcaption></figure>
-  <table>
-    <tr><td style="width: 34mm">title bar</td><td class="med">presets (&lt; name &gt;, click the name for a list), drone, output level.</td></tr>
-    <tr><td><span class="amber">i. the room</span></td><td class="med">the acoustic primaries: how they are solved, their balance and motion. The amber line at the bottom shows the primaries that are playing.</td></tr>
-    <tr><td><span class="teal">ii. the ear</span></td><td class="med">the ear as a field of moving contour lines, amber at the rim (the room) to teal at the centre (the mind). The sound ripples it.
-      On the left, the ear tones being made, with class, frequency and note. The strip below is a spectrum: room above the line, ear below it.</td></tr>
-    <tr><td>iii. the mind</td><td class="med">listening aids (guides, phantom), the pulsation-threshold game, masking noise, envelope and voices, space.</td></tr>
-    <tr><td><span class="teal">iv. oneirology</span></td><td class="med">a hypnogram: one night of sleep, compressed into a cycle you set. The playhead moves through wake, REM, N1, N2, N3.</td></tr>
-    <tr><td><span class="amber">v. eeg</span></td><td class="med">the dreamer's brainwaves for the current stage. Their energy moves the sound (see page 9).</td></tr>
+  <table style="margin-top: 2mm;">
+    <tr><th>Parameter</th><th>Sym.</th><th>Range</th><th>Effect</th></tr>
+    <tr><td>Level f<sub>1</sub>, f<sub>2</sub>, f<sub>3</sub>+</td><td class="s">L</td><td class="n">&minus;60 to 0 dB</td><td>equal levels evoke the most ear tones; lowering one changes which are heard (Etude 2)</td></tr>
+    <tr><td>Phase of f<sub>2</sub></td><td class="s">&phi;<sub>2</sub></td><td class="n">0&ndash;180&deg;</td><td>equal phases gave slightly stronger tones than 90&deg; (Oxenham et al.)</td></tr>
+    <tr><td>Stereo spread</td><td class="s">s</td><td class="n">0&ndash;1</td><td>primaries alternate left and right</td></tr>
+    <tr><td>Cluster copies, beating</td><td class="s">n, &Delta;</td><td class="n">1&ndash;4, 0&ndash;12 Hz</td><td>detuned copies that beat (Etude 6)</td></tr>
+    <tr><td>Drift</td><td class="s">d</td><td class="n">0&ndash;1</td><td>slow random jitter of the primaries (<i>Sensations IX</i>)</td></tr>
+    <tr><td>Tremor depth, rate, per primary</td><td class="s">m, f<sub>m</sub></td><td class="n">0&ndash;1, 0.05&ndash;30 Hz</td><td>amplitude modulation, in unison or per primary</td></tr>
+    <tr><td>Glide</td><td class="s">t<sub>g</sub></td><td class="n">0&ndash;4 s</td><td>primaries, and so the ear tones, slide to new pitches</td></tr>
   </table>
-  <h3>controls</h3>
-  <p class="med">Drag a row left or right (hold shift for fine steps), or use the scroll wheel. Double-click resets. Rows of dots are choices: click a dot.
-  A single circle is a switch. Hover over anything for a line of help at the bottom of the head plate. The window can be resized from the corner.</p>
-  <div class="folio"><span>oneirophone manual</span><span>4</span></div>
+  <div class="cap c">Table 4.2. Table 2 of the instrument: balance and motion of the primaries.</div>
+  <div class="folio">4</div>
 </section>
 
-<!-- 5 modes -->
+<!-- 6 figures -->
 <section class="page">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2 style="--dot: var(--amber)">i. the room <span class="sub">seven ways to find the primaries</span></h2>
-  <div class="cols" style="grid-template-columns: 62mm 1fr;">
-    <img class="shot" src="img/c-room.png">
+  <div class="run"><span>ONEIROPHONE</span><span>5 Distortion products</span></div>
+  <h1>5&nbsp;&nbsp;DISTORTION PRODUCTS</h1>
+  <div class="two" style="grid-template-columns: 78mm 1fr;">
+    <div><img src="img/c-fig12.png"><div class="cap c">Figure 5.1. Figures 1 and 2 of the instrument.</div></div>
     <div>
-      <p>The first five modes are the unit generators of Chechile's Ear Tone Toolbox, the sixth is its spectrum generator, and the seventh is the
-      scale of one of his pieces. Each mode shows only the rows it uses.</p>
+      <p class="ind"><b>Figure 1</b> plots every linear, quadratic and cubic product of the primaries now sounding, up to 4.5 kHz, in the colours of
+      Chechile&rsquo;s Figure 2.1: purple for the primaries themselves, red for quadratic terms, blue for cubic terms. Each bar carries its term and frequency,
+      for example {2f1-f2, 900}. It redraws as you play, glide or drift.</p>
+      <p class="ind"><b>Figure 2</b> keeps only the products below the lowest primary, the ones heard as ear tones (Table 3.2.b of the dissertation excludes the
+      others), sorted by frequency. Bar height is the predicted salience: the class index of Table 1.1, reduced for cubic tones at wide ratios and for
+      quieter primaries, and raised slightly where products coincide. Bars that clear the dashed threshold of 0.229 are filled. Under each bar are the class,
+      the frequency and the nearest note with its deviation in cents.</p>
+      <p class="ind">When nothing is playing the figures show what the table settings would produce, so a sound can be designed in silence.</p>
+      <img src="img/c-keys.png" style="margin-top: 4mm;">
+      <div class="cap c">Figure 5.2. The keyboard. Above the keys, &#9660; marks the primaries and <span style="color: var(--red)">&#9650;</span> the ear tones
+      (faint when below threshold), at the nearest key.</div>
+    </div>
+  </div>
+  <div class="folio">5</div>
+</section>
+
+<!-- 7 listening -->
+<section class="page">
+  <div class="run"><span>ONEIROPHONE</span><span>6 Listening</span></div>
+  <h1>6&nbsp;&nbsp;LISTENING</h1>
+  <div class="two" style="grid-template-columns: 1fr 62mm;">
+    <div>
       <table>
-        <tr><th>mode</th><th>you set</th><th>Oneirophone plays</th></tr>
-        <tr><td>1 DiffTone</td><td>QDT, CDT</td><td class="eq">f1 = fQ + fC<br>f2 = 2fQ + fC</td></tr>
-        <tr><td>2 f1 · ratio</td><td>f1, ratio r</td><td class="eq">f2 = f1 &middot; r</td></tr>
-        <tr><td>3 f1 · half</td><td>f1 and QDT or CDT</td><td class="eq">f2 = f1 + fQ<br>f2 = 2f1 &minus; fC</td></tr>
-        <tr><td>4 f2 · half</td><td>f2 and QDT or CDT</td><td class="eq">f1 = f2 &minus; fQ<br>f1 = (fC + f2) / 2</td></tr>
-        <tr><td>5 Three-tone</td><td>QDT, CDT, f1+f2&minus;f3</td><td class="eq">f1 = fQ + fC, f2 = f1 + fQ<br>f3 = f1 + f2 &minus; fCDT2</td></tr>
-        <tr><td>6 DP spectrum</td><td>f1, f0, partials 2&ndash;12</td><td class="eq">fn = (n&minus;1) f0 + f1</td></tr>
-        <tr><td>7 Scale VII</td><td>a note 1&ndash;33</td><td class="med">f1, f2 from Table 5.1 (CDT fixed at 1200 Hz)</td></tr>
+        <tr><th>Parameter</th><th>Range</th><th>Effect</th></tr>
+        <tr><td>Guide tone, guide at</td><td class="n">off, &minus;60&ndash;0 dB</td><td>real sine tones at f<sub>Q</sub>, f<sub>C</sub>, f<sub>C2</sub> or all three, for learning what to listen for</td></tr>
+        <tr><td>Phantom</td><td class="n">off, &minus;60&ndash;0 dB</td><td>sounds every predicted ear tone acoustically, weighted by salience (Etude 4)</td></tr>
+        <tr><td>Pulsation, period</td><td class="n">on/off, 20&ndash;600 ms</td><td>primaries switch on and off; a probe fills the gaps (Etude 5)</td></tr>
+        <tr><td>Probe level, probe at</td><td class="n">&minus;60&ndash;0 dB</td><td>when it matches the ear tone, the pulse becomes steady</td></tr>
+        <tr><td>Masking noise</td><td class="n">off, &minus;60&ndash;0 dB</td><td>band of noise that hides the ear tones (Etude 6)</td></tr>
+        <tr><td>Noise band low, high</td><td class="n">40 Hz&ndash;18 kHz</td><td>below and over the primaries it masks; above them it does not</td></tr>
+        <tr><td>Attack, decay, sustain, release</td><td class="n">1 ms&ndash;12 s</td><td>envelope of each voice</td></tr>
+        <tr><td>Velocity</td><td class="n">0&ndash;1</td><td>how much key velocity changes the level</td></tr>
+        <tr><td>Reverb, size</td><td class="n">0&ndash;1</td><td>long tails overlap and fuse into an ear-tone timbre (Etude 3)</td></tr>
+        <tr><td>Delay, time, feedback</td><td class="n">10&ndash;2000 ms</td><td>smears primary pairings so more than two meet (Prelude)</td></tr>
       </table>
-      <p class="med"><b>DP spectrum</b> stacks primaries f0 apart. Every neighbouring pair makes f0, every pair two apart makes 2f0 and so on, so the ear hears
-      a harmonic tone on f0 (Pressnitzer &amp; Patterson; each doubling of primaries adds about 3 dB). With spread up, the primaries alternate left/right as in DPSpecS.</p>
-      <p class="med"><b>Scale VII</b> is the 33-note non-repeating scale of <i>On the Sensations of Tone VII</i>: the QDT climbs from 89 to 1817 Hz while the
-      CDT stays at 1200 Hz, a common pitch that ties the notes together. Middle C plays note 1.</p>
-      <p class="med">If a request is impossible (for example f1+f2&minus;f3 above f1, which would put f3 below f2) the voice falls silent and the head says so.</p>
+      <div class="cap c">Table 6.1. Tables 3 and 4 of the instrument.</div>
+      <p class="ind"><b>Learning to hear ear tones.</b> Load <i>Ear training: guides on</i>. The guides sound the three ear tones acoustically; lower the guide
+      level slowly until it is off. The tones remain, now made by the ear.</p>
+      <p class="ind"><b>Pulsation threshold.</b> Load <i>Etude 5: pulsation</i> (519 and 698 Hz, probe at 179 Hz). Raise the probe from &minus;60 dB. At the
+      level where the pulsing tone becomes continuous, the probe equals your own ear&rsquo;s distortion product.</p>
+      <p class="ind"><b>Masking.</b> Load <i>Etude 6: masking</i> and lower the noise: the ear tones appear the moment it is gone.</p>
     </div>
+    <div><img src="img/c-right.png"><div class="cap c">Figure 6.1. The right column, mirrored.</div></div>
   </div>
-  <div class="folio"><span>oneirophone manual</span><span>5</span></div>
+  <div class="folio">6</div>
 </section>
 
-<!-- 6 room params -->
+<!-- 8 sleep -->
 <section class="page">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2 style="--dot: var(--amber)">i. the room <span class="sub">playing, balance, motion</span></h2>
-  <h3>playing</h3>
-  <table>
-    <tr><td style="width: 30mm">key plays</td><td class="med">what a MIDI key sets: <b>nothing</b> (keys only start notes with the knob settings), <b>QDT f2&minus;f1</b>, <b>CDT 2f1&minus;f2</b>,
-      <b>CDT f1+f2&minus;f3</b> (three-tone) or <b>primary f1</b>. In the ratio mode a QDT key sets f1 = fQ / (r&minus;1); in DP spectrum it sets f0.
-      The other ear tones stay where the knobs put them, which is how a melody of one ear tone over a fixed second one is made (as in Scale VII).</td></tr>
-    <tr><td>key octave</td><td class="med">shifts the key frequency by octaves. Ear tones between 100 and 1000 Hz work best; the default plays A4 as a 440 Hz QDT.</td></tr>
+  <div class="run"><span>ONEIROPHONE</span><span>7 Sleep</span></div>
+  <h1>7&nbsp;&nbsp;SLEEP</h1>
+  <img src="img/c-fig3.png" style="width: 120mm; margin: 0 auto;">
+  <div class="cap c">Figure 7.1. Figure 3 of the instrument, with the dreaming and night controls.</div>
+  <p class="ind">Chechile&rsquo;s early pieces in the series were performed with a neurobiofeedback system in which EEG band energy became control voltage.
+  Oneirophone keeps the idea with a sleeper. Figure 3 is a stylised hypnogram: four cycles of one night, deep slow-wave sleep (N3) early and longer REM periods
+  toward morning, compressed into the <i>night</i> length (10 s to 30 min). The red line is the present moment. <i>Dreaming</i> sets how strongly the night
+  moves the sound; at zero the night runs but leaves the sound alone.</p>
+  <table style="width: 86%; margin: 2mm auto 0;">
+    <tr><th>Band</th><th>Strongest in</th><th>Moves</th></tr>
+    <tr><td>&delta; delta</td><td>N3</td><td>the upper primaries fade in turn, as in Etude 2, so the ear tones change</td></tr>
+    <tr><td>&theta; theta</td><td>REM, N1</td><td>the requested ear tone wanders by up to &plusmn;2 semitones</td></tr>
+    <tr><td>&alpha; alpha</td><td>wake</td><td>adds tremor</td></tr>
+    <tr><td>&beta; beta</td><td>wake, REM</td><td>adds drift</td></tr>
   </table>
-  <h3>balance</h3>
-  <table>
-    <tr><td style="width: 30mm">level f1, f2, f3+</td><td class="med">level of each primary. Equal levels evoke the most ear tones. Lowering one changes which ear tones you hear:
-      Ear Tone Etude 2 is built on exactly this.</td></tr>
-    <tr><td>phase f2</td><td class="med">start phase of the second primary. Oxenham et al. found slightly stronger f2&minus;f1 and 2f1&minus;f2 with all phases equal than with the middle one shifted 90&deg;.</td></tr>
-    <tr><td>spread</td><td class="med">primaries alternate left and right (the third of three stays centred). See the headphone note on page 3.</td></tr>
-  </table>
-  <h3>motion</h3>
-  <table>
-    <tr><td style="width: 30mm">cluster, beating</td><td class="med">each primary gets up to three slightly detuned copies at +0.5, +1.5, +2.5 &times; beating (Etude 6 uses 698, 699, 701, 703 Hz).
-      Primaries and ear tones gain an uneven, moving quality.</td></tr>
-    <tr><td>drift</td><td class="med">slow random frequency jitter on every primary, as in <i>Sensations IX</i>: the acoustic tones and the ear tones wander unevenly against each other.</td></tr>
-    <tr><td>tremor, rate, async</td><td class="med">amplitude modulation, all primaries together or each on its own rate and phase (the "in unison, then in asynchrony" of <i>Sensations IX</i>).</td></tr>
-  </table>
-  <h3>the readout</h3>
-  <p class="med">At the bottom of the room plate: the primaries actually playing (f1, f2 ... and the ratio), and how many voices are sounding. Like the OLED of the
-  Teensy module in the dissertation, it shows the numbers behind the ear tones.</p>
-  <figure style="margin-top: 5mm"><img class="shot" src="img/c-spec.png"><figcaption>DP spectrum, 12 primaries 100 Hz apart (amber, above) and the predicted ear tones (teal, below): f0 and its harmonics.</figcaption></figure>
-  <div class="folio"><span>oneirophone manual</span><span>6</span></div>
+  <div class="cap c">Table 7.1. What each stage&rsquo;s band energy does to the sound. The stage mixes are stylised, not clinical.</div>
+  <div class="folio">7</div>
 </section>
 
-<!-- 7 ear -->
-<section class="page tight">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2>ii. the ear <span class="sub">where the tones are made</span></h2>
-  <div class="cols" style="grid-template-columns: 78mm 1fr;">
-    <img class="shot" src="img/c-head.png">
-    <div>
-      <p>The ear is drawn as forty contour lines, after Zach Lieberman's line studies: open rims like the helix outside, twisting inward into a spiral like the cochlea.
-      The colour runs from <span class="amber">amber</span> at the rim (the room) through coral, magenta and violet to <span class="teal">teal</span> at the centre (the mind).</p>
-      <p>Depth follows the cochlea's frequency map (Greenwood): high tones live near the rim, low tones near the centre. Every primary ripples the contours at its own
-      depth, with a number of ripples proportional to its frequency (one per 100 Hz). Where two primaries overlap, their ripples beat: the lines swell into
-      (f2&minus;f1)/100 lobes, a picture of the quadratic difference tone. Each predicted ear tone adds its own slower ripple deeper in, scaled by its salience.</p>
-      <p>The sine threads arriving from the left are the primaries coming in from the room; they stop while the pulsation gate is closed. When dreaming wanders the ear tones,
-      the whole ear turns slightly.</p>
-      <h3>the ear makes</h3>
-      <p class="med">The list on the left: the six most salient predicted ear tones, with class (for example f3&minus;f2), frequency and nearest note with cents.
-      A filled dot is above the detection threshold of Chechile's study; a hollow one is predicted but was not reliably heard.</p>
-      <h3>spectrum strip</h3>
-      <p class="med">Logarithmic, 20 Hz to 12 kHz. Above the line: primaries (height = level). Below: predicted ear tones (height = salience, faint when below threshold).
-      It is the picture of Chechile's figure 5.7: everything below the line is absent from the room and present only in the listener.</p>
-      <h3>when nothing plays</h3>
-      <p class="med">The ear keeps breathing quietly and shows what the current knob settings would make, so you can set up a sound in silence.</p>
-    </div>
-  </div>
-  <div class="folio"><span>oneirophone manual</span><span>7</span></div>
-</section>
-
-<!-- 8 mind -->
-<section class="page tight">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2 style="--dot: var(--high)">iii. the mind <span class="sub">listening</span></h2>
-  <div class="cols" style="grid-template-columns: 62mm 1fr;">
-    <img class="shot" src="img/c-mind.png">
-    <div>
-      <h3>guides</h3>
-      <p class="med"><b>guide</b> plays real sine tones at f2&minus;f1, 2f1&minus;f2, f1+f2&minus;f3 or all three. Use it to learn what to listen for, then turn it down
-      slowly: at some point you can no longer tell whether the tone is the guide or your ear. Keep it off for the effect itself; a guide masks the ear tone.</p>
-      <p class="med"><b>phantom</b> plays every predicted ear tone acoustically, weighted by salience: a simulation of what the ear adds, as at the end of Ear Tone Etude 4.
-      Useful for checking a part on small speakers, or for hearing the difference between the real effect and its imitation.</p>
-      <h3>pulsation threshold</h3>
-      <p class="med">From Ear Tone Etude 5. With <b>pulsation</b> on, the primaries switch on and off every <b>pulse</b> ms and a <b>probe</b> tone at the chosen
-      difference tone sounds in the gaps. When the probe level matches the level of the ear tone, the pulsing ear tone turns into a steady one. That level is your
-      own ear's distortion product. Start with the Etude 5 preset (519 and 698 Hz, probe at f2&minus;f1).</p>
-      <img class="shot" src="img/c-pulse.png" style="width: 70mm; margin-bottom: 3mm">
-      <h3>masking</h3>
-      <p class="med">From Ear Tone Etude 6: a band of noise between <b>low edge</b> and <b>high edge</b> follows the voices. Over the primaries and below them it hides
-      the ear tones; take it away and they appear at once. Above the primaries, or quieter, it leaves them audible.</p>
-      <h3>voice</h3>
-      <p class="med">Attack, decay, sustain, release, glide (the primaries slide, so the ear tones slide too), velocity, and poly (8 voices) or mono (legato, last-note priority).
-      Sustain pedal and pitch bend (&plusmn;2 semitones on the key's ear tone) work. Each voice adds its own primaries, so chords make ear tones between the notes as well.</p>
-      <h3>space</h3>
-      <p class="med"><b>cavern</b> is a long reverb after the Longyou caves of Etude 3; overlapping tails meet in the ear and fuse into an ear-tone timbre.
-      <b>blur</b> is a ping-pong delay like the one added to the Prelude, which smears primary pairings so more than two meet at once.</p>
-    </div>
-  </div>
-  <div class="folio"><span>oneirophone manual</span><span>8</span></div>
-</section>
-
-<!-- 9 oneirology -->
+<!-- 9 MIDI + presets -->
 <section class="page">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2>iv. oneirology &middot; v. eeg <span class="sub">the night moves the sound</span></h2>
-  <img class="shot" src="img/c-hypno.png" style="margin-bottom: 3mm">
-  <div class="cols" style="grid-template-columns: 1fr 62mm;">
-    <div>
-      <p>Chechile's early pieces were played with a neurobiofeedback system: EEG band energy became control voltages. Oneirophone keeps that idea and gives it a sleeper.
-      The <b>hypnogram</b> is a stylised night: four sleep cycles, deep slow-wave sleep (N3) early, REM periods getting longer toward morning. <b>night</b> sets how long
-      the whole night takes (10 s to 30 min). <b>dreaming</b> sets how much it changes the sound; at 0 the night still runs but leaves the sound alone.</p>
-      <p>Each stage has its own brainwave mix, shown in the EEG plate, and each band moves one part of the sound:</p>
-      <table>
-        <tr><th>band</th><th>strongest in</th><th>moves</th></tr>
-        <tr><td>&delta; delta</td><td>N3 deep sleep</td><td class="med">the upper primaries ebb, f3 first, then f2 (Etude 2), so the ear tones change</td></tr>
-        <tr><td>&theta; theta</td><td>REM, N1</td><td class="med">the wanted ear tone wanders by up to &plusmn;2 semitones, as in a dream</td></tr>
-        <tr><td>&alpha; alpha</td><td>wake</td><td class="med">adds tremor</td></tr>
-        <tr><td>&beta; beta</td><td>wake, REM</td><td class="med">adds drift</td></tr>
-      </table>
-      <p class="med">The Hypnagogia preset runs a full night in two minutes with dreaming at maximum.</p>
-    </div>
-    <img class="shot" src="img/c-eeg.png">
-  </div>
-  <div class="folio"><span>oneirophone manual</span><span>9</span></div>
-</section>
-
-<!-- 10 presets -->
-<section class="page">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2 style="--dot: var(--amber)">presets <span class="sub">case studies from the dissertation</span></h2>
+  <div class="run"><span>ONEIROPHONE</span><span>8 MIDI implementation and presets</span></div>
+  <h1>8&nbsp;&nbsp;MIDI IMPLEMENTATION AND PRESETS</h1>
   <table>
-    <tr><td style="width: 50mm">Init: DiffTone 400 / 1200</td><td class="med">1600 + 2000 Hz. Keys play the QDT over a 1200 Hz CDT.</td></tr>
-    <tr><td>DPOAE ratio 1.22</td><td class="med">f1 · ratio at the ratio used for otoacoustic-emission tests, where 2f1&minus;f2 is strongest.</td></tr>
-    <tr><td>Sensations VII: scale</td><td class="med">the 33-note ear-tone scale (Table 5.1). Chords of four notes make eight primaries, like the piece's eight-speaker chords.</td></tr>
-    <tr><td>Three-tone chord</td><td class="med">QDT 300, CDT 900, f1+f2&minus;f3 450; keys play the three-tone CDT.</td></tr>
-    <tr><td>DP spectrum 100 Hz</td><td class="med">twelve primaries from 1000 Hz, 100 Hz apart; keys (one octave down) set f0.</td></tr>
-    <tr><td>Etude 2: fading primaries</td><td class="med">three equal primaries; dreaming fades f3 and f2 in turn and the melody of ear tones changes.</td></tr>
-    <tr><td>Etude 5: pulsation</td><td class="med">519 + 698 Hz pulsing at 100 ms, probe at f2&minus;f1 (179 Hz) in the gaps. Find the level where the pulse becomes steady.</td></tr>
-    <tr><td>Etude 6: masking</td><td class="med">698 / 803 / 921 Hz, each beating as a four-tone cluster, under band noise. Pull the noise down.</td></tr>
-    <tr><td>Sensations IX: descent</td><td class="med">DP spectrum with drift and asynchronous tremor, as in the catacomb piece.</td></tr>
-    <tr><td>Etude 3: cavern</td><td class="med">three-tone blocks with a very long reverb; the tails fuse.</td></tr>
-    <tr><td>Prelude: blur</td><td class="med">DiffTone through a long ping-pong delay.</td></tr>
-    <tr><td>Hypnagogia</td><td class="med">a full night in two minutes, dreaming at maximum.</td></tr>
-    <tr><td>Ear training: guides on</td><td class="med">guides at all three ear tones of a three-tone chord. Turn the guide down slowly.</td></tr>
+    <tr><th>Message</th><th>Response</th></tr>
+    <tr><td>Note on / off (all channels)</td><td>starts or releases a voice; the key frequency sets the target chosen in the key list. Middle C = note 60; A4 = 440 Hz before the key octave</td></tr>
+    <tr><td>Velocity</td><td>level, scaled by <i>velocity</i></td></tr>
+    <tr><td>Pitch bend</td><td>&plusmn;2 semitones on the key&rsquo;s target, so an ear tone bends while the primaries move to follow</td></tr>
+    <tr><td>CC 64 sustain</td><td>holds released notes until the pedal lifts</td></tr>
+    <tr><td>All notes off / all sound off</td><td>releases every voice</td></tr>
+    <tr><td>Program change</td><td>selects a preset (host-dependent)</td></tr>
+    <tr><td>Voices</td><td>8 (poly) or 1 (mono, legato, last-note priority), plus the drone</td></tr>
   </table>
-  <p class="med">Choosing a preset resets every other parameter to its default and leaves the drone as it was, unless the preset turns it on.</p>
-  <figure><img class="shot" src="img/c-mask.png" style="width: 92mm"><figcaption>Etude 6: three primaries as beating clusters, rippling the ear.</figcaption></figure>
-  <div class="folio"><span>oneirophone manual</span><span>10</span></div>
+  <div class="cap c">Table 8.1. MIDI implementation.</div>
+  <table>
+    <tr><th>No.</th><th>Preset</th><th>Case study</th></tr>
+    <tr><td class="n">1</td><td>Init: DiffTone 400 / 1200</td><td>1600 + 2000 Hz; keys play f<sub>Q</sub> over a 1200 Hz CDT</td></tr>
+    <tr><td class="n">2</td><td>DPOAE ratio 1.22</td><td>the ratio of otoacoustic-emission tests, where 2f<sub>1</sub> &minus; f<sub>2</sub> is strongest</td></tr>
+    <tr><td class="n">3</td><td>Sensations VII: scale</td><td>the 33-note ear-tone scale (Table 5.1); middle C is note 1</td></tr>
+    <tr><td class="n">4</td><td>Three-tone chord</td><td>f<sub>Q</sub> 300, f<sub>C</sub> 900, f<sub>C2</sub> 450 Hz; keys set f<sub>C2</sub></td></tr>
+    <tr><td class="n">5</td><td>DP spectrum 100 Hz</td><td>twelve primaries 100 Hz apart (Pressnitzer &amp; Patterson); keys set f<sub>0</sub></td></tr>
+    <tr><td class="n">6</td><td>Etude 2: fading primaries</td><td>the night fades f<sub>3</sub> then f<sub>2</sub></td></tr>
+    <tr><td class="n">7</td><td>Etude 5: pulsation</td><td>519 + 698 Hz, probe at f<sub>2</sub> &minus; f<sub>1</sub></td></tr>
+    <tr><td class="n">8</td><td>Etude 6: masking</td><td>698 / 803 / 921 Hz clusters under band noise</td></tr>
+    <tr><td class="n">9</td><td>Sensations IX: descent</td><td>DP spectrum with drift and asynchronous tremor</td></tr>
+    <tr><td class="n">10</td><td>Etude 3: cavern</td><td>three-tone blocks with a very long reverb</td></tr>
+    <tr><td class="n">11</td><td>Prelude: blur</td><td>DiffTone through a long ping-pong delay</td></tr>
+    <tr><td class="n">12</td><td>Hypnagogia</td><td>a whole night in two minutes, dreaming at maximum</td></tr>
+    <tr><td class="n">13</td><td>Ear training: guides on</td><td>guides at all three ear tones</td></tr>
+  </table>
+  <div class="cap c">Table 8.2. Presets. Choosing one resets every other parameter to its default and leaves the drone as it was, unless the preset turns it on.</div>
+  <div class="folio">8</div>
 </section>
 
-<!-- 11 ronin + credits -->
-<section class="page tight">
-  <div class="frame"></div><div class="cross tl"></div><div class="cross tr"></div><div class="cross bl"></div><div class="cross br"></div>
-  <h2 style="--dot: var(--high)">drawn with ronin <span class="sub">the artwork</span></h2>
-  <img class="shot" src="img/background.png" style="margin-bottom: 3mm">
-  <p>The background plate and the icon were drawn with <b>Ronin</b>, the procedural graphics tool of Hundred Rabbits, in its own LISP dialect.
-  The scripts are in <span class="med">art/background.lisp</span> and <span class="med">art/icon.lisp</span>; open them in Ronin (File &gt; Open, then
-  Cmd+Enter) to see or change a plate. The stars and the listening rings are recursive Ronin functions; the icon's ear is a stack of Ronin polys.
-  The moving ear in plate ii is drawn live by the plug-in with the same palette, since it follows the sound.</p>
-  <p class="med"><span class="med">art/make_art.py</span> writes the scripts, runs them through Ronin's own interpreter in headless Chrome, saves the PNGs the plug-in uses
-  and writes <span class="med">Source/Layout.h</span>, so the live drawing (the ear, threads, playhead, waves) lines up with the plates. The controls follow
-  Ronin's look: black field, dotted ground, corner crosses, thin lines, a dot for a handle.</p>
-  <h3>sources</h3>
-  <p class="med">Alex Chechile, <i>Practical Applications of Difference Tones in Electronic Music Composition and Synthesis</i>, PhD dissertation, Stanford University, 2020.
-  CC BY-NC 3.0 US. The mode equations (Ear Tone Toolbox, ch. 4), the power-series model (ch. 2), the discrimination indices (Table 3.4), the Sensations VII scale (Table 5.1)
-  and the etude techniques (ch. 5) come from it. Oneirophone is an independent instrument, not the Ear Tone Toolbox.</p>
-  <p class="med">Ronin by Hundred Rabbits (Devine Lu Linvega, Rekka Bellum): code MIT licence, used here as a drawing tool.
-  Greenwood, D. D. (1990), a cochlear frequency-position function. Hypnogram and EEG band mixes are stylised, not clinical.</p>
-  <h3>building</h3>
-  <p class="med" style="white-space: pre-line">cmake -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DONEIRO_COPY_AFTER_BUILD=ON
+<!-- 10 editing + references -->
+<section class="page">
+  <div class="run"><span>ONEIROPHONE</span><span>9 Editing values, automation, references</span></div>
+  <h1>9&nbsp;&nbsp;EDITING VALUES</h1>
+  <table>
+    <tr><th>Action</th><th>Result</th></tr>
+    <tr><td>Drag a row up or down</td><td>changes its value; hold Shift for fine steps</td></tr>
+    <tr><td>Scroll wheel over a row</td><td>small steps</td></tr>
+    <tr><td>Double-click a value</td><td>type a number; &ldquo;1.2k&rdquo; and &ldquo;off&rdquo; are understood; Return to accept, Esc to cancel</td></tr>
+    <tr><td>Alt-click a value</td><td>returns it to its default</td></tr>
+    <tr><td>Click a choice or switch</td><td>steps to the next choice (right-click steps back); switches toggle</td></tr>
+    <tr><td>Click a radio item</td><td>selects the mode, key target or voice mode</td></tr>
+    <tr><td>Drag the window corner</td><td>scales the whole page, keeping its proportions</td></tr>
+  </table>
+  <div class="cap c">Table 9.1. Editing. Shading in a value cell shows the setting within its range, dark to red.</div>
+  <h2>9.1&nbsp;&nbsp;Automation</h2>
+  <p class="ind">Every value on the page is a host parameter and can be automated or mapped to a controller; the host lists them by the names in the tables
+  (for example <i>QDT f2-f1</i>, <i>Level f1</i>, <i>Dreaming</i>). The state, including the current preset number, is saved with the project.</p>
+  <h1 style="margin-top: 8mm;">REFERENCES</h1>
+  <p style="padding-left: 8mm; text-indent: -8mm;">Chechile, A. (2020). <i>Practical Applications of Difference Tones in Electronic Music Composition and Synthesis</i>. PhD dissertation,
+  Stanford University. CC BY-NC 3.0 US. The equations of &sect;4 (Ch. 4), the power-series model of Figure 1 (Ch. 2), the indices of Table 1.1 (Table 3.4),
+  the Scale VII values (Table 5.1) and the etude techniques (Ch. 5) follow this work. Oneirophone is an independent instrument, not the Ear Tone Toolbox.</p>
+  <p style="padding-left: 8mm; text-indent: -8mm;">Greenwood, D. D. (1990). A cochlear frequency-position function for several species &mdash; 29 years later. <i>JASA</i> 87, 2592&ndash;2605.</p>
+  <p style="padding-left: 8mm; text-indent: -8mm;">Oxenham, A. J., et al. (2009); Pressnitzer, D. &amp; Patterson, R. D. (2001). As cited in Chechile (2020).</p>
+  <h2>Building from source</h2>
+  <p style="font-size: 9.5pt; white-space: pre-line; color: var(--faint);">cmake -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DONEIRO_COPY_AFTER_BUILD=ON
 cmake --build build-release --target Oneirophone_All
-OneiroTest (checks) · OneiroTest --wav dir · OneiroTest --shot file.png [preset]</p>
-  <div class="folio"><span>oneirophone manual</span><span>11</span></div>
+OneiroTest: checks &middot; --wav dir: renders of every preset &middot; --shot file.png [preset]: window image</p>
+  <div class="folio">9</div>
 </section>
 
 </body>

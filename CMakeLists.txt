@@ -25,7 +25,7 @@ if(ONEIRO_BUILD_VST2)
 endif()
 
 # artwork drawn with Ronin (art/make_art.py renders art/*.lisp to Source/art/*.png)
-juce_add_binary_data(OneiroArt SOURCES Source/art/background.png Source/art/icon.png)
+juce_add_binary_data(OneiroArt SOURCES Source/art/icon.png)
 
 juce_add_plugin(Oneirophone
     VERSION 1.0.0
@@ -41,7 +41,7 @@ juce_add_plugin(Oneirophone
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
-    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     AU_MAIN_TYPE kAudioUnitType_MusicDevice
     VST3_CATEGORIES Instrument Synth
     VST2_CATEGORY kPlugCategSynth

@@ -1,67 +1,101 @@
 #pragma once
 #include "PluginProcessor.h"
-#include "Layout.h"
+#include <juce_audio_utils/juce_audio_utils.h>
 
+// Oneirophone editor: a dark, mirror-symmetric thesis page. Tables of parameters on both sides
+// (the right side mirrored), live figures on the centre axis, a keyboard along the foot.
 namespace ui
 {
-const juce::Colour bg (0xff000000), high (0xffffffff), med (0xff8a8a8a), low (0xff4a4a4a), faint (0xff1e1e1e),
-                   teal (0xff72dec2), amber (0xffffb545);
-juce::Font mono (float size);
+const juce::Colour paper (0xff0f0f10), ink (0xffe9e6df), faint (0xff8d8a84), grid (0xff3a3a3a), red (0xffff5a4e),
+                   linear (0xffb783cc), quadratic (0xffff5a4e), cubic (0xff6c86ff);
+juce::Font times (float size, bool italic = false, bool bold = false);
+juce::Colour heat (float v);
+// draws text with subscripts written as x_{sub}; returns its width
+float drawRich (juce::Graphics&, const juce::String& text, juce::Rectangle<float> r, juce::Justification j, float size, bool italic, juce::Colour c);
+float richWidth (const juce::String& text, float size, bool italic);
 
-// a parameter row in the Ronin style: label, thin line, dot handle, value
-class ParamRow : public juce::Component
+struct ValueFormat { juce::String value, unit; float heat = 0; };
+ValueFormat format (const juce::RangedAudioParameter& p);
+
+// a table of parameters (or solved values); mirrored tables read Unit | Value | Sym. | Parameter
+class ParamTable : public juce::Component
 {
 public:
-    ParamRow (juce::RangedAudioParameter& p, juce::String label, juce::Colour accent, std::function<void (const juce::String&)> hover, juce::String help);
+    struct Row { juce::String label, sym, id; std::function<juce::String()> solved; juce::String solvedUnit; };
+    ParamTable (juce::AudioProcessorValueTreeState&, bool mirrored, std::function<void (const juce::String&)> hover);
+    void setRows (std::vector<Row> r) { rows = std::move (r); repaint(); }
+    int preferredHeight() const { return headerH + (int) rows.size() * rowH + 1; }
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
-    void mouseEnter (const juce::MouseEvent&) override { if (onHover) onHover (help); }
-    void mouseExit (const juce::MouseEvent&) override { if (onHover) onHover ({}); }
-    juce::String valueText() const;
-    void setLabel (const juce::String& s) { label = s; repaint(); }
+    void mouseMove (const juce::MouseEvent&) override;
+    void mouseExit (const juce::MouseEvent&) override;
 
-    juce::RangedAudioParameter& param;
-    int labelW = 92, valueW = 86;
+    static constexpr int headerH = 20, rowH = 18;
 private:
-    juce::ParameterAttachment att;
-    juce::String label, help;
-    juce::Colour accent;
+    juce::AudioProcessorValueTreeState& apvts;
+    bool mirrored;
     std::function<void (const juce::String&)> onHover;
-    float startValue = 0; bool dragging = false;
-    enum Kind { Continuous, Choice, Toggle } kind;
-    int numChoices = 0;
-    juce::Rectangle<float> track() const;
-    void set (float norm);
+    std::vector<Row> rows;
+    int dragRow = -1, hotRow = -1; float startNorm = 0; bool moved = false;
+    std::unique_ptr<juce::TextEditor> editor;
+    juce::Rectangle<float> col (int c) const;              // 0 parameter, 1 symbol, 2 value, 3 unit (logical)
+    int rowAt (juce::Point<float>) const;
+    juce::RangedAudioParameter* paramFor (int row) const;
+    void setNorm (juce::RangedAudioParameter&, float);
+    void openEditor (int row);
 };
 
-class ModeList : public juce::Component
+// inline value ("output -6.0 dB") with the same handling as a table cell
+class InlineValue : public juce::Component
 {
 public:
-    ModeList (juce::RangedAudioParameter& p, std::function<void (const juce::String&)> hover);
+    InlineValue (juce::AudioProcessorValueTreeState&, const juce::String& id, const juce::String& label, std::function<void (const juce::String&)> hover, juce::String help);
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+    void mouseDoubleClick (const juce::MouseEvent&) override;
+    void mouseEnter (const juce::MouseEvent&) override { if (onHover) onHover (help); }
+    void mouseExit (const juce::MouseEvent&) override { if (onHover) onHover ({}); }
+    int preferredWidth() const;
+private:
+    juce::RangedAudioParameter& p;
+    juce::String label, help;
+    std::function<void (const juce::String&)> onHover;
+    float startNorm = 0; bool moved = false;
+    std::unique_ptr<juce::TextEditor> editor;
+};
+
+// radio list in two columns; items map to (parameter, index)
+class RadioList : public juce::Component
+{
+public:
+    struct Item { juce::String text, id; int index; };
+    RadioList (juce::AudioProcessorValueTreeState&, std::vector<Item>, bool mirrored, std::function<void (const juce::String&)> hover);
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseMove (const juce::MouseEvent&) override;
     void mouseExit (const juce::MouseEvent&) override { hot = -1; repaint(); if (onHover) onHover ({}); }
+    static constexpr int lineH = 19;
 private:
-    juce::RangedAudioParameter& param;
-    juce::ParameterAttachment att;
-    std::function<void (const juce::String&)> onHover;
+    juce::AudioProcessorValueTreeState& apvts;
+    std::vector<Item> items;
+    bool mirrored;
     int hot = -1;
-    juce::Rectangle<int> cell (int i) const;
+    std::function<void (const juce::String&)> onHover;
+    juce::Rectangle<float> cell (int i) const;
 };
 
-class TextButton : public juce::Component
+class TextLink : public juce::Component
 {
 public:
+    juce::String text, help; bool lit = false;
     std::function<void()> onClick;
     std::function<void (const juce::String&)> onHover;
-    juce::String text, help;
-    bool lit = false;
-    juce::Colour accent = high;
     void paint (juce::Graphics&) override;
     void mouseUp (const juce::MouseEvent& e) override { if (contains (e.getPosition()) && onClick) onClick(); }
     void mouseEnter (const juce::MouseEvent&) override { hover = true; repaint(); if (onHover) onHover (help); }
@@ -74,39 +108,38 @@ private:
 class OneiroCanvas : public juce::Component, private juce::Timer, private juce::AudioProcessorValueTreeState::Listener, private juce::AsyncUpdater
 {
 public:
+    static constexpr int W = 1200, H = 840;
     explicit OneiroCanvas (OneiroProcessor&);
     ~OneiroCanvas() override;
     void paint (juce::Graphics&) override;
-    void paintOverChildren (juce::Graphics&) override;
     void resized() override;
-    void setHelp (const juce::String& s) { help = s; repaint (helpArea()); }
+    void setHelp (const juce::String& s) { help = s; repaint (0, H - 30, W, 30); }
+    juce::MidiKeyboardComponent& getKeyboard() { return keyboard; }
 
 private:
     void timerCallback() override;
     void parameterChanged (const juce::String&, float) override { triggerAsyncUpdate(); }
-    void handleAsyncUpdate() override { layoutRows(); repaint(); }
-    void layoutRows();
-    juce::Rectangle<int> helpArea() const { return { layout::plateX + 8, layout::plateY + layout::plateH - 16, layout::plateW - 16, 14 }; }
+    void handleAsyncUpdate() override { rebuildTable1(); layout(); repaint(); }
+    void rebuildTable1();
+    void layout();
 
-    void drawEar (juce::Graphics&);
-    void drawSpectrum (juce::Graphics&);
-    void drawHypnogram (juce::Graphics&);
-    void drawEEG (juce::Graphics&);
-    void drawReadout (juce::Graphics&);
-
-    struct Snapshot { oneiro::Primaries pr; std::array<float, 12> amps {}; bool sounding = false; float env = 0; };
+    struct Snapshot { oneiro::Primaries pr; std::array<float, 12> amps {}; bool sounding = false; };
     Snapshot snapshot() const;
+    void drawFigure1 (juce::Graphics&, const Snapshot&);
+    void drawFigure2 (juce::Graphics&, const Snapshot&);
+    void drawFigure3 (juce::Graphics&);
+    void drawKeyMarkers (juce::Graphics&, const Snapshot&);
 
     OneiroProcessor& proc;
-    juce::Image background;
-    std::map<juce::String, std::unique_ptr<ui::ParamRow>> rows;
-    std::unique_ptr<ui::ModeList> modes;
-    ui::TextButton prevPreset, nextPreset, presetName, drone;
-    struct Header { juce::String text; int y; };
-    std::vector<Header> leftHeaders, rightHeaders;
-    juce::String help;
-    double t0 = juce::Time::getMillisecondCounterHiRes() * 0.001;
-    float anim = 0;
+    std::unique_ptr<ui::RadioList> modes, keys;
+    std::unique_ptr<ui::ParamTable> t1, t2, t3, t4;
+    std::unique_ptr<ui::InlineValue> output, sleepDepth, sleepNight;
+    ui::TextLink prev, next, presetName, drone;
+    juce::MidiKeyboardComponent keyboard;
+    juce::String help, t1Caption;
+    struct Cap { juce::String text; juce::Rectangle<float> r; juce::Justification j; };
+    std::vector<Cap> captions;
+    int lastMode = -1, lastHalf = -1;
 };
 
 class OneiroEditor : public juce::AudioProcessorEditor
@@ -114,7 +147,7 @@ class OneiroEditor : public juce::AudioProcessorEditor
 public:
     explicit OneiroEditor (OneiroProcessor&);
     void resized() override;
-    void paint (juce::Graphics& g) override { g.fillAll (juce::Colours::black); }
+    void paint (juce::Graphics& g) override { g.fillAll (ui::paper); }
 private:
     OneiroCanvas canvas;
     juce::ComponentBoundsConstrainer constrainer;
