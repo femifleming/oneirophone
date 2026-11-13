@@ -107,6 +107,60 @@ void main()
 }
 )";
 
+// light pipeline: separable blur and the rainbow-light composite
+static const char* vertTex = R"(#version 150
+uniform mat4 modelViewProjectionMatrix;
+in vec4 position;
+in vec2 texcoord;
+out vec2 uv;
+out vec2 vPos;
+void main() { uv = texcoord; vPos = position.xy; gl_Position = modelViewProjectionMatrix * position; }
+)";
+
+static const char* fragBlur = R"(#version 150
+uniform sampler2D tex0;
+uniform vec2 dir;
+in vec2 uv;
+out vec4 outColor;
+void main()
+{
+    const float wts[7] = float[7] (0.1964825501511404, 0.2969069646728344 * 0.5, 0.2969069646728344 * 0.5, 0.09447039785044732 * 0.5, 0.09447039785044732 * 0.5, 0.010381362401148057 * 0.5, 0.010381362401148057 * 0.5);
+    vec4 c = texture (tex0, uv) * 0.1964825501511404;
+    c += (texture (tex0, uv + dir * 1.411764705882353) + texture (tex0, uv - dir * 1.411764705882353)) * 0.2969069646728344;
+    c += (texture (tex0, uv + dir * 3.2941176470588234) + texture (tex0, uv - dir * 3.2941176470588234)) * 0.09447039785044732;
+    c += (texture (tex0, uv + dir * 5.176470588235294) + texture (tex0, uv - dir * 5.176470588235294)) * 0.010381362401148057;
+    outColor = c;
+}
+)";
+
+static const char* fragComp = R"(#version 150
+uniform sampler2D tex0;   // ink
+uniform sampler2D g1;     // narrow halo
+uniform sampler2D g2;     // wide halo
+uniform float time;
+in vec2 uv;
+in vec2 vPos;
+out vec4 outColor;
+vec3 hsv (float h, float s, float v) { vec3 k = clamp (abs (mod (h * 6.0 + vec3 (0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); return v * mix (vec3 (1.0), k, s); }
+float lum (vec3 c) { return max (c.r, max (c.g, c.b)); }
+vec3 field (vec2 p)
+{
+    vec2 d = p - vec2 (600.0, 400.0);
+    float h = atan (d.y, d.x) / 6.28318 * 0.6 + p.x * 0.0011 + p.y * 0.0013 + 0.10 * sin (p.y * 0.006 + time * 0.21) + 0.07 * sin (p.x * 0.005 - time * 0.13) + time * 0.02;
+    return hsv (fract (h), 0.62, 1.0);
+}
+void main()
+{
+    vec4 a = texture (tex0, uv), b = texture (g1, uv), c = texture (g2, uv);
+    vec3 f = field (vPos);
+    float pulse = 0.82 + 0.18 * sin (time * 0.7 + vPos.y * 0.012 + vPos.x * 0.004);
+    float la = lum (a.rgb);
+    vec3 core = mix (a.rgb, f * la, 0.55) + vec3 (0.10) * la;            // light, tinted by the flowing field
+    vec3 glow = mix (b.rgb, f * lum (b.rgb), 0.7) * 0.9 * pulse + f * lum (c.rgb) * 0.85 * pulse;
+    outColor = vec4 (core + glow, 1.0);
+}
+)";
+
 // ================================================================================================ helpers
 static float pitchClass (float hz) { float x = std::log2 (hz / 261.63f); return x - std::floor (x); }
 static float ease (float x) { x = ofClamp (x, 0, 1); return x * x * (3 - 2 * x); }
@@ -147,12 +201,15 @@ ofFloatColor ofApp::hueOf (float hz, float sat, float bri, float a) { return ofF
 
 void ofApp::setup()
 {
+    ofDisableArbTex();
     ofSetFrameRate (60);
     ofSetVerticalSync (true);
     shader.setupShaderFromSource (GL_VERTEX_SHADER, vert);
     shader.setupShaderFromSource (GL_FRAGMENT_SHADER, frag);
     shader.bindDefaults();
     shader.linkProgram();
+    blurSh.setupShaderFromSource (GL_VERTEX_SHADER, vertTex); blurSh.setupShaderFromSource (GL_FRAGMENT_SHADER, fragBlur); blurSh.bindDefaults(); blurSh.linkProgram();
+    compSh.setupShaderFromSource (GL_VERTEX_SHADER, vertTex); compSh.setupShaderFromSource (GL_FRAGMENT_SHADER, fragComp); compSh.bindDefaults(); compSh.linkProgram();
     const std::string serif = "/System/Library/Fonts/Supplemental/Hoefler Text.ttc";
     serifL.load (serif, 30, true, true); serifL.setLetterSpacing (1.08f);
     serifM.load (serif, 13, true, true);
@@ -470,6 +527,7 @@ void ofApp::overlay (glm::vec3 w, float t, int v)
     ofFloatColor faint = ink; faint.a = 0.5f + 0.2f * w.y;
     shadowText = w.y > 0.45f;
     if (darkMode) { ink = ofFloatColor (0.95f, 0.92f, 0.86f); faint = ink; faint.a = 0.55f; shadowText = false; }
+    if (v == 7) { ink = ofFloatColor (1, 1, 1); faint = ofFloatColor (0.62f, 0.62f, 0.62f); }
     const float sx = 600;
 
     text ("MONOCHORDVM   AVRIS   INTERNAE", sx, 66, serifL, ink, 1);
@@ -486,8 +544,8 @@ void ofApp::overlay (glm::vec3 w, float t, int v)
     thickLine (sp, sc, 1.0f);
 
     struct Sp { float y, r; std::string a, b, c; float hz; };
-    const std::vector<Sp> sps { { 222, 132, "f2 : f1", "5 : 4", "SESQVIQVARTA", 0 }, { 334, 114, "f2 - f1", "CCC", "DIFFERENTIA QVADRATICA", tones[0].hz },
-                                { 446, 96, "2f1 - f2", "CM", "DIFFERENTIA CVBICA", tones[1].hz }, { 552, 78, "f1 + f2 - f3", "CDL", "TERTIA", tones[2].hz } };
+    const std::vector<Sp> sps { { 222, 132, "f2 : f1", "5 : 4", "SESQVIQVARTA", 0 }, { 334, 114, "f2 - f1", "CCC", "DIFF.  QVADRATICA", tones[0].hz },
+                                { 446, 96, "2f1 - f2", "CM", "DIFF.  CVBICA", tones[1].hz }, { 552, 78, "f1 + f2 - f3", "CDL", "TERTIA", tones[2].hz } };
     for (size_t i = 0; i < sps.size(); ++i)
     {
         const auto& s = sps[i];
@@ -539,9 +597,9 @@ void ofApp::overlay (glm::vec3 w, float t, int v)
     }
     ofSetColor (ink); ofDrawLine (wx, wy, wx + 40 * std::cos (t * 0.25f), wy + 40 * std::sin (t * 0.25f));
     text ("Ex A. Chechile, MMXX", 120, 742, serifS, faint);
-    static const char* names[] { "I  \xC2\xB7  LVMEN", "II  \xC2\xB7  STELLA", "III  \xC2\xB7  SCINTILLAE", "IV  \xC2\xB7  CONFLVENTIA", "", "V  \xC2\xB7  LVMEN NOCTIS" };
+    static const char* names[] { "I  \xC2\xB7  LVMEN", "II  \xC2\xB7  STELLA", "III  \xC2\xB7  SCINTILLAE", "IV  \xC2\xB7  CONFLVENTIA", "", "V  \xC2\xB7  LVMEN NOCTIS", "", "VI  \xC2\xB7  LVX" };
     const std::string ctl = darkMode && glyphs ? std::string ("sign: ") + glyphNames[glyphStyle] : std::string ("slider: ") + styleNames[sliderStyle];
-    text (std::string (names[std::min (v, 5)]) + "     \xC2\xB7     " + ctl, 600, 764, serifS, faint, 1);
+    text (std::string (names[std::min (v, 7)]) + "     \xC2\xB7     " + ctl, 600, 764, serifS, faint, 1);
 }
 
 void ofApp::specimens (float t)
@@ -818,10 +876,67 @@ void ofApp::glyphSpecimens (float t)
     text ("keys: w / W cycles the sign used on Lumen Noctis (6)  \xC2\xB7  e switches signs and sliders", 600, 764, serifS, faint, 1);
 }
 
+void ofApp::ensureLightFbos()
+{
+    if (fboFor == renderScale) return;
+    auto mk = [] (ofFbo& f, int w, int h, int samples)
+    { ofFboSettings st; st.width = w; st.height = h; st.internalformat = GL_RGBA16F; st.numSamples = samples; st.textureTarget = GL_TEXTURE_2D;
+      st.minFilter = GL_LINEAR; st.maxFilter = GL_LINEAR; st.wrapModeHorizontal = GL_CLAMP_TO_EDGE; st.wrapModeVertical = GL_CLAMP_TO_EDGE; f.allocate (st); };
+    const int W = (int) (1200 * renderScale), H = (int) (780 * renderScale);
+    mk (inkF, W, H, 4);
+    mk (tmpF, W / 2, H / 2, 0); mk (g1F, W / 2, H / 2, 0); mk (g2F, W / 4, H / 4, 0);
+    fboFor = renderScale;
+}
+
+void ofApp::lightScene (int v, float t)
+{
+    // 1) the night and its circles, as before
+    darkMode = true;
+    const glm::vec3 w (1, 0, 0);
+    background (w, t);
+
+    // 2) everything else into the ink layer
+    ensureLightFbos();
+    inkF.begin();
+    ofClear (0, 0, 0, 0);
+    ofPushMatrix(); ofScale (renderScale, renderScale);
+    ofEnableBlendMode (OF_BLENDMODE_ADD);
+    lineStudies (t);
+    aureoles (t);
+    overlay (w, t, v);
+    ofPopMatrix();
+    inkF.end();
+
+    // 3) halos: narrow (half size) and wide (quarter size)
+    auto blur = [&] (ofFbo& src, ofFbo& dst, glm::vec2 d)
+    {
+        dst.begin(); ofClear (0, 0, 0, 0);
+        ofEnableBlendMode (OF_BLENDMODE_DISABLED);
+        blurSh.begin(); blurSh.setUniformTexture ("tex0", src.getTexture(), 0); blurSh.setUniform2f ("dir", d);
+        src.draw (0, 0, dst.getWidth(), dst.getHeight());
+        blurSh.end(); dst.end();
+    };
+    const float hw = 1.0f / (float) tmpF.getWidth(), hh = 1.0f / (float) tmpF.getHeight();
+    blur (inkF, tmpF, { hw * 1.2f, 0 }); blur (tmpF, g1F, { 0, hh * 1.2f });
+    blur (g1F, tmpF, { hw * 3.5f, 0 }); blur (tmpF, g2F, { 0, hh * 3.5f });
+
+    // 4) composite: light, tinted by a flowing rainbow, added to the night
+    ofEnableBlendMode (OF_BLENDMODE_ADD);
+    compSh.begin();
+    compSh.setUniformTexture ("tex0", inkF.getTexture(), 0);
+    compSh.setUniformTexture ("g1", g1F.getTexture(), 1);
+    compSh.setUniformTexture ("g2", g2F.getTexture(), 2);
+    compSh.setUniform1f ("time", t);
+    inkF.draw (0, 780, 1200, -780);   // fbo textures come back upside down
+    compSh.end();
+    ofEnableBlendMode (OF_BLENDMODE_ALPHA);
+}
+
 void ofApp::drawScene (int v, float t)
 {
     ofEnableAlphaBlending();
     darkMode = v >= 5;
+    if (v == 7) { lightScene (v, t); return; }
     if (v == 4) { specimens (t); return; }
     if (v == 6) { glyphSpecimens (t); return; }
     const auto w = weightsFor (v, t);
@@ -837,6 +952,7 @@ void ofApp::saveFrame (int v, float t, const std::string& path, float scale)
     if (fboScale != scale) { ofFboSettings s; s.width = (int) (1200 * scale); s.height = (int) (780 * scale); s.internalformat = GL_RGB; s.numSamples = 4; fbo.allocate (s); fboScale = scale; }
     fbo.begin();
     ofClear (0, 0, 0, 255);
+    renderScale = scale;
     ofPushMatrix(); ofScale (scale, scale);
     drawScene (v, t);
     ofPopMatrix();
@@ -852,6 +968,8 @@ void ofApp::draw()
         (void) 0;
         for (int s = 0; s < 8; ++s) { glyphStyle = s; saveFrame (5, 30.0f + s * 2.0f, exportDir + "/noctis-" + ofToString (s + 1) + "-" + glyphNames[s] + ".png", 1.0f); }
         saveFrame (5, 24.0f, exportDir + "/noctis.png", 2.0f);
+        saveFrame (7, 24.0f, exportDir + "/lux.png", 2.0f);
+        for (int s2 : { 0, 4, 5 }) { glyphStyle = s2; saveFrame (7, 30.0f + s2, exportDir + "/lux-" + glyphNames[s2] + ".png", 1.0f); }
         saveFrame (6, 24.0f, exportDir + "/signa.png", 2.0f);
         glyphs = false; sliderStyle = 1; saveFrame (5, 26.0f, exportDir + "/noctis-with-orbis-sliders.png", 1.0f); glyphs = true;
         ofExit (0);
@@ -861,15 +979,15 @@ void ofApp::draw()
     {
         const int fps = 30;
         // noctis: 32 s, the sign changes every 4 s;  signa: 12 s
-        for (int v : { 5, 6 })
+        for (int v : { 7 })
         {
-            const std::string dir = framesDir + "/" + (v == 5 ? "noctis" : "signa");
+            const std::string dir = framesDir + "/" + (v == 7 ? "lux" : v == 5 ? "noctis" : "signa");
             ofDirectory::createDirectory (dir, false, true);
-            const int frames = (v == 5 ? 32 : (int) framesSeconds) * fps;
+            const int frames = (v == 6 ? (int) framesSeconds : 32) * fps;
             for (int f = 0; f < frames; ++f)
             {
                 const float t = 10.0f + (float) f / fps;
-                if (v == 5) glyphStyle = (f / (4 * fps)) % 8;
+                if (v != 6) glyphStyle = (f / (4 * fps)) % 8;
                 saveFrame (v, t, dir + "/" + ofToString (f, 5, '0') + ".jpg", 1.0f);
             }
         }
@@ -879,6 +997,7 @@ void ofApp::draw()
     const float t = paused ? tPaused : ofGetElapsedTimef();
     ofPushMatrix();
     const float sc = std::min (ofGetWidth() / 1200.0f, ofGetHeight() / 780.0f);
+    renderScale = sc * ((ofAppGLFWWindow*) ofGetWindowPtr())->getPixelScreenCoordScale();
     ofScale (sc, sc);
     drawScene (view, t);
     ofPopMatrix();
@@ -886,7 +1005,7 @@ void ofApp::draw()
 
 void ofApp::keyPressed (int key)
 {
-    if (key >= '1' && key <= '7') view = key - '1';
+    if (key >= '1' && key <= '8') view = key - '1';
     if (key == 'w') glyphStyle = (glyphStyle + 1) % 8;
     if (key == 'W') glyphStyle = (glyphStyle + 7) % 8;
     if (key == 'e') glyphs = ! glyphs;

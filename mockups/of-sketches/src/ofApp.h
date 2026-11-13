@@ -3,6 +3,7 @@
 
 // Oneirophone · Monochordum, moving rainbow sketches (openFrameworks).
 // 1 Lumen · 2 Stella · 3 Scintillae · 4 Confluence · 5 slider specimens · 6 Lumen Noctis (dark) · 7 control signs
+// 8 Lumen Noctis LVX: everything drawn as rainbow light
 // w / W cycles the control sign · e toggles signs and sliders in Noctis
 // q / Q cycles the slider style · space pauses · s saves a 2x still
 // --export <dir>   stills;   --frames <dir> <seconds>   numbered frames of every view for video
@@ -31,6 +32,8 @@ private:
     void lineStudies (float t);
     void aureoles (float t);
     glm::vec4 discState (int i, float t) const;
+    void lightScene (int v, float t);
+    void ensureLightFbos();
     void slider (int style, float x, float y, float width, float value, float hue, float t, ofFloatColor ink, ofFloatColor faint, int seed);
     void thickLine (const std::vector<glm::vec2>& pts, const std::vector<ofFloatColor>& cols, float width);
     void glowCircle (float x, float y, float r, ofFloatColor c, int layers = 6);
@@ -38,9 +41,11 @@ private:
     void saveFrame (int view, float t, const std::string& path, float scale);
     ofFloatColor hueOf (float hz, float sat = 0.75f, float bri = 1.0f, float a = 1.0f);
 
-    ofShader shader;
+    ofShader shader, blurSh, compSh;
+    ofFbo inkF, tmpF, g1F, g2F;
+    float renderScale = 1.0f, fboFor = -1.0f;
     ofTrueTypeFont serifL, serifM, serifS, serifXS;
-    int view = 5, sliderStyle = 1;
+    int view = 7, sliderStyle = 1;
     bool paused = false, shadowText = false, darkMode = false, glyphs = true;
     int glyphStyle = 0;
     float tPaused = 0;
