@@ -1,0 +1,6 @@
+[submodule "JUCE"]
+	path = JUCE
+	url = https://github.com/juce-framework/JUCE.git
+[submodule "third_party/ronin"]
+	path = third_party/ronin
+	url = https://github.com/hundredrabbits/Ronin.git
