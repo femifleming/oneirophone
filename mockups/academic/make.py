@@ -381,7 +381,145 @@ def patch():
     s.append('</svg>')
     return '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;overflow:hidden}</style></head><body>' + '\n'.join(s) + '</body></html>'
 
+# ------------------------------------------------------------------------------- A2  thesis page, dark, mirror-symmetric
+def thesis_dark():
+    BG, INK, FAINT, RULE = '#0f0f10', '#e9e6df', '#8d8a84', '#e9e6df'
+    RED = '#ff5a4e'
+    def hd(v):
+        v = max(0.0, min(1.0, v)); a = (15, 15, 16); b = (150, 32, 26)
+        return 'rgb(%d,%d,%d)' % tuple(round(a[i] + (b[i] - a[i]) * v) for i in range(3))
+    css = f"""
+    body{{margin:0;width:1200px;height:780px;background:{BG};color:{INK};font-family:'Times New Roman',Times,serif;overflow:hidden}}
+    .head{{position:absolute;left:40px;right:40px;top:12px;text-align:center;border-bottom:0.8px solid {RULE};padding-bottom:5px}}
+    .head .t{{font-size:17px;letter-spacing:.14em}} .head .s{{font-size:11px;color:{FAINT};margin-top:1px}}
+    .col{{position:absolute;top:62px;width:350px}}
+    .L{{left:40px}} .R{{right:40px;text-align:right}}
+    h2{{font-size:12.5px;font-weight:bold;margin:0 0 6px;letter-spacing:.03em}}
+    table{{border-collapse:collapse;font-size:11px;width:100%}}
+    td,th{{border:0.6px solid {RULE};padding:2px 5px;height:18px}}
+    th{{font-weight:bold;text-align:center}}
+    .L td{{text-align:left}} .R td{{text-align:right}}
+    td.v{{text-align:right;font-variant-numeric:tabular-nums;width:66px}}
+    .R td.v{{text-align:left}}
+    td.s{{font-style:italic;text-align:center !important;width:42px}}
+    td.u{{width:34px}}
+    tr.solved td{{color:{FAINT};font-style:italic}}
+    tr.sel td.v{{outline:1.4px solid {INK};outline-offset:-2px}}
+    .cap{{font-style:italic;font-size:10px;line-height:1.3;margin:4px 0 12px;color:#cfccc5}}
+    .radio{{display:grid;grid-template-columns:1fr 1fr;font-size:11px;line-height:1.75;margin-bottom:10px}}
+    .R .radio{{direction:rtl}} .R .radio div{{direction:ltr;text-align:right}}
+    .foot{{position:absolute;left:40px;right:40px;bottom:10px;text-align:center;font-size:10px;color:{FAINT};border-top:0.6px solid {RULE};padding-top:4px}}
+    .ccap{{position:absolute;left:420px;width:360px;text-align:center}}
+    sub{{line-height:0;font-size:75%}}
+    """
+    def table(rows, caption, mirror=False):
+        cols = ['Parameter', 'Sym.', 'Value', 'Unit']
+        if mirror: cols = cols[::-1]
+        r = ['<table><tr>' + ''.join(f'<th>{c}</th>' for c in cols) + '</tr>']
+        for name, sym, val, unit, v, cls in rows:
+            bg = f' style="background:{hd(v)}"' if v is not None else ''
+            cells = [f'<td>{name}</td>', f'<td class="s">{sym}</td>', f'<td class="v"{bg}>{val}</td>', f'<td class="u">{unit}</td>']
+            if mirror: cells = cells[::-1]
+            r.append(f'<tr class="{cls}">' + ''.join(cells) + '</tr>')
+        r.append('</table>')
+        return '\n'.join(r) + f'<div class="cap">{caption}</div>'
+    def radio(items, sel):
+        return '<div class="radio">' + ''.join(f'<div>{"&#9673;" if i == sel else "&#9675;"} {m}</div>' for i, m in enumerate(items)) + '</div>'
+
+    modes = ['1. DiffTone', '2. f<sub>1</sub> ratio', '3. f<sub>1</sub> half', '4. f<sub>2</sub> half', '5. Three-tone', '6. DP spectrum', '7. Scale VII']
+    keys = ['Key sets nothing', 'Key sets f<sub>Q</sub>', 'Key sets f<sub>C</sub>', 'Key sets f<sub>C2</sub>', 'Key sets f<sub>1</sub>', 'Poly voices', 'Mono voices']
+    t1 = table([('Quadratic difference tone', 'f<sub>Q</sub>', '300.0', 'Hz', .30, 'sel'),
+                ('Cubic difference tone', 'f<sub>C</sub>', '900.0', 'Hz', .55, ''),
+                ('Three-tone CDT', 'f<sub>C2</sub>', '450.0', 'Hz', .40, ''),
+                ('Primary 1 = f<sub>Q</sub> + f<sub>C</sub>', 'f<sub>1</sub>', f'{f1:.1f}', 'Hz', None, 'solved'),
+                ('Primary 2 = f<sub>1</sub> + f<sub>Q</sub>', 'f<sub>2</sub>', f'{f2:.1f}', 'Hz', None, 'solved'),
+                ('Primary 3 = f<sub>1</sub> + f<sub>2</sub> &minus; f<sub>C2</sub>', 'f<sub>3</sub>', f'{f3:.1f}', 'Hz', None, 'solved'),
+                ('Ratio f<sub>2</sub>/f<sub>1</sub>', 'r', f'{f2/f1:.3f}', '&ndash;', None, 'solved'),
+                ('Key octave', 'k', '0', 'oct', .5, '')],
+               'Table 1. Requested ear tones and solved primaries (italic).')
+    t2 = table([('Level f<sub>1</sub>', 'L<sub>1</sub>', '0.0', 'dB', 1, ''), ('Level f<sub>2</sub>', 'L<sub>2</sub>', '0.0', 'dB', 1, ''),
+                ('Level f<sub>3</sub>', 'L<sub>3</sub>', '&minus;6.0', 'dB', .8, ''), ('Phase of f<sub>2</sub>', '&phi;<sub>2</sub>', '0', 'deg', 0, ''),
+                ('Stereo spread', 's', '0.35', '&ndash;', .35, ''), ('Cluster / beating', 'n, &Delta;', '1 / 2.0', 'Hz', .1, ''),
+                ('Drift', 'd', '0.00', '&ndash;', 0, ''), ('Tremor rate / depth', 'T', '3.0 / 0.00', 'Hz', 0, '')],
+               'Table 2. Balance and motion of the primaries.')
+    t3 = table([('Guide tone', 'G', 'off', 'dB', 0, ''), ('Guide at', '', 'f<sub>Q</sub>', '&ndash;', .2, ''),
+                ('Phantom (simulation)', 'Ph', 'off', 'dB', 0, ''), ('Pulsation', 'P', 'off', '&ndash;', 0, ''),
+                ('Pulse period', 'T<sub>p</sub>', '100', 'ms', .2, ''), ('Probe level', 'L<sub>p</sub>', '&minus;30.0', 'dB', .5, ''),
+                ('Masking noise', 'N', 'off', 'dB', 0, ''), ('Noise band', '', '300&ndash;1500', 'Hz', .3, '')],
+               'Table 3. Guides, pulsation threshold, masking.', True)
+    t4 = table([('Attack / decay', 'A, D', '0.30 / 0.40', 's', .25, ''), ('Sustain / release', 'S, R', '1.00 / 1.20', 's', .6, ''),
+                ('Velocity', 'v', '0.50', '&ndash;', .5, ''), ('Reverb / size', '', '0.15 / 0.85', '&ndash;', .15, ''),
+                ('Delay mix / time', '', '0.00 / 300', 'ms', 0, ''), ('Dreaming', '&delta;', '0.60', '&ndash;', .6, ''),
+                ('Night length', '', '120', 's', .3, ''), ('Output level', '', '&minus;6.0', 'dB', .8, '')],
+               'Table 4. Envelope, space, sleep and output.', True)
+    left = f'<div class="col L"><h2>1&nbsp;&nbsp;PRIMARY TONES</h2>{radio(modes, 4)}{t1}{t2}</div>'
+    right = f'<div class="col R"><h2>LISTENING&nbsp;&nbsp;3</h2>{radio(keys, 3)}{t3}{t4}</div>'
+
+    # centre figures, centred on the axis x = 600
+    cx0, cw = 430, 340
+    COL = {1: '#b783cc', 2: RED, 3: '#6c86ff'}
+    bars = [(f, f'f{i+1}', 1) for i, f in enumerate(P)] + list(PRODUCTS)
+    bars = [b for b in bars if b[0] <= 4500]
+    bars = sorted([b for b in bars if b[2] == 1]) + sorted([b for b in bars if b[2] == 2]) + sorted([b for b in bars if b[2] == 3])
+    ymax = max(b[0] for b in bars) * 1.75
+    g = [f'<g font-family="Times New Roman" fill="{INK}">']
+    y0, h0 = 104, 170
+    g.append(f'<text x="600" y="76" font-size="12.5" font-weight="bold" text-anchor="middle">2&nbsp;&nbsp;DISTORTION PRODUCTS</text>')
+    g.append(f'<rect x="{cx0}" y="{y0}" width="{cw}" height="{h0}" fill="none" stroke="{INK}" stroke-width="0.8"/>')
+    for k in range(1, 6):
+        yy = y0 + h0 - k * h0 / 6
+        g.append(f'<line x1="{cx0}" y1="{yy:.1f}" x2="{cx0+cw}" y2="{yy:.1f}" stroke="#3a3a3a" stroke-width="0.6" stroke-dasharray="2 2"/>')
+        g.append(f'<text x="{cx0-4}" y="{yy+3:.1f}" font-size="8" text-anchor="end">{ymax*k/6:.0f}</text>')
+        g.append(f'<text x="{cx0+cw+4}" y="{yy+3:.1f}" font-size="8">{ymax*k/6:.0f}</text>')
+    bw = (cw - 8) / len(bars)
+    for i, (hz, lab, o) in enumerate(bars):
+        bh = h0 * hz / ymax; bx = cx0 + 4 + i * bw
+        g.append(f'<rect x="{bx+0.6:.1f}" y="{y0+h0-bh:.1f}" width="{bw-1.2:.1f}" height="{bh:.1f}" fill="{COL[o]}" stroke="{BG}" stroke-width="0.4"/>')
+        t = f'{{{lab}, {hz:.0f}}}'
+        g.append(f'<g transform="translate({bx+bw/2+2.5:.1f},{y0+h0-bh-3:.1f}) rotate(-90)"><rect x="-1" y="-6" width="{len(t)*3.9+4:.1f}" height="8.5" fill="{BG}" stroke="#555" stroke-width="0.4"/><text x="1" y="1" font-size="6.6">{t}</text></g>')
+    g.append(f'<text x="600" y="{y0+h0+13}" font-size="8.5" text-anchor="middle"><tspan fill="{COL[1]}">&#9632; linear</tspan>&#160;&#160;&#160;<tspan fill="{COL[2]}">&#9632; quadratic</tspan>&#160;&#160;&#160;<tspan fill="{COL[3]}">&#9632; cubic</tspan></text>')
+    # figure 2
+    y2, h2 = 352, 112
+    g.append(f'<rect x="{cx0}" y="{y2}" width="{cw}" height="{h2}" fill="none" stroke="{INK}" stroke-width="0.8"/>')
+    for k in range(1, 6):
+        yy = y2 + h2 - k * h2 / 6
+        g.append(f'<line x1="{cx0}" y1="{yy:.1f}" x2="{cx0+cw}" y2="{yy:.1f}" stroke="#3a3a3a" stroke-width="0.6" stroke-dasharray="2 2"/><text x="{cx0-4}" y="{yy+3:.1f}" font-size="8" text-anchor="end">{0.6*k/6:.1f}</text><text x="{cx0+cw+4}" y="{yy+3:.1f}" font-size="8">{0.6*k/6:.1f}</text>')
+    ty = y2 + h2 - THRESH / 0.6 * h2
+    g.append(f'<line x1="{cx0}" y1="{ty:.1f}" x2="{cx0+cw}" y2="{ty:.1f}" stroke="{INK}" stroke-width="0.8" stroke-dasharray="5 3"/>')
+    low = [(SAL.get(lab, .08), lab, hz) for hz, lab, o in LOW]
+    bw = (cw - 10) / len(low)
+    for i, (sal, lab, hz) in enumerate(low):
+        bh = sal / 0.6 * h2; bx = cx0 + 5 + i * bw
+        g.append(f'<rect x="{bx+6:.1f}" y="{y2+h2-bh:.1f}" width="{bw-12:.1f}" height="{bh:.1f}" fill="{INK if sal >= THRESH else BG}" stroke="{INK}" stroke-width="0.8"/>')
+        g.append(f'<text x="{bx+bw/2:.1f}" y="{y2+h2-bh-4:.1f}" font-size="7.5" text-anchor="middle">{sal:.3f}</text>')
+        g.append(f'<text x="{bx+bw/2:.1f}" y="{y2+h2+11}" font-size="8.5" text-anchor="middle">{lab}</text><text x="{bx+bw/2:.1f}" y="{y2+h2+21}" font-size="7.5" text-anchor="middle" fill="{FAINT}">{hz:.0f} Hz &#183; {note(hz)}</text>')
+    # figure 3: the night, centred
+    hp = [(0,0),(0.03,2),(0.06,3),(0.10,4),(0.17,3),(0.20,4),(0.24,3),(0.27,1),(0.30,3),(0.34,4),(0.39,3),(0.44,1),(0.48,0),(0.49,2),(0.52,3),(0.58,4),(0.61,3),(0.65,1),(0.72,2),(0.75,3),(0.81,1),(0.90,3),(0.93,1),(0.985,0),(1,0)]
+    y3, h3 = 600, 70
+    g.append(f'<rect x="{cx0}" y="{y3-4}" width="{cw}" height="{h3+8}" fill="none" stroke="{INK}" stroke-width="0.8"/>')
+    pts = []
+    for i, (t, st) in enumerate(hp):
+        if i: pts.append(f'{cx0+t*cw:.1f},{y3+hp[i-1][1]*h3/4:.1f}')
+        pts.append(f'{cx0+t*cw:.1f},{y3+st*h3/4:.1f}')
+    g.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{INK}" stroke-width="0.9"/>')
+    g.append(f'<line x1="{cx0+0.37*cw:.1f}" y1="{y3-4}" x2="{cx0+0.37*cw:.1f}" y2="{y3+h3+4}" stroke="{RED}" stroke-width="1"/>')
+    for k, n_ in enumerate(['Wake', 'REM', 'N1', 'N2', 'N3']):
+        g.append(f'<text x="{cx0-4}" y="{y3+k*h3/4+3:.1f}" font-size="7.5" text-anchor="end">{n_}</text><text x="{cx0+cw+4}" y="{y3+k*h3/4+3:.1f}" font-size="7.5">{n_}</text>')
+    for k in range(5):
+        g.append(f'<text x="{cx0+k*cw/4:.1f}" y="{y3+h3+16}" font-size="7.5" text-anchor="middle">{k*2}h</text>')
+    g.append('</g>')
+    svg = f'<svg style="position:absolute;left:0;top:0" width="1200" height="780">{"".join(g)}</svg>'
+    caps = f"""
+    <div class="cap ccap" style="top:{y0+h0+18}px">Figure 1. All distortion products of the primaries {f1:.0f}, {f2:.0f} and {f3:.0f} Hz from the power series (Ch. 2). Frequency in Hz at the top of each bar.</div>
+    <div class="cap ccap" style="top:{y2+h2+28}px">Figure 2. Products below the lowest primary, heard as ear tones, with the mean discrimination index of their class (Table 3.4). Filled bars lie above the detection threshold of 0.229 (dashed).</div>
+    <div class="cap ccap" style="top:{y3+h3+22}px">Figure 3. One compressed night. The red line is the present moment.</div>"""
+    head = f'<div class="head"><div class="t">ONEIROPHONE</div><div class="s">An instrument of difference tones &#183; Preset 4: Three-tone chord</div></div>'
+    foot = '<div class="foot">Equations, classes and indices after A. Chechile (2020) &#183; click a value to type, drag to change &#183; 1</div>'
+    axis = f'<div style="position:absolute;left:600px;top:58px;bottom:30px;border-left:0.4px dashed #2a2a2a"></div>'
+    return f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head><body>{axis}{head}{left}{right}{svg}{caps}{foot}</body></html>'
+
 if __name__ == '__main__':
+    shoot('A2-thesis-dark-mirror', thesis_dark())
     shoot('A-thesis', thesis())
     shoot('B-drawing', drawing())
     shoot('C-patch', patch())
