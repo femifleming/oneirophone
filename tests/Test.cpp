@@ -149,6 +149,40 @@ void tests()
         // +2 semitones on the QDT: 440 * 2^(2/12) = 493.9 -> f1 = 1693.9
         check (toneLevel (bent, 0, (int) (0.4 * sr), (int) (0.8 * sr), sr, 1693.9f) > 0.05f, "pitch bend +2 moves the ear tone a whole tone");
     }
+    // every preset: valid primaries (alone and with a key), drones sound with no notes
+    {
+        for (int i = 0; i < (int) OneiroProcessor::presets().size(); ++i)
+        {
+            OneiroProcessor p; p.setPlayConfigDetails (0, 2, sr, 256); p.prepareToPlay (sr, 256);
+            set (p, "hold", 0);
+            p.setCurrentProgram (i);
+            const auto prm = p.readParams();
+            const auto alone = solvePrimaries (prm.s, kFixed, -1);
+            const float keyHz = 440.0f * std::pow (2.0f, (float) prm.keyOct);
+            const auto keyed = solvePrimaries (prm.s, prm.keyTarget, keyHz, 69 + 12 * prm.keyOct);
+            bool inRange = true;
+            for (int k = 0; k < keyed.n; ++k) inRange &= keyed.f[(size_t) k] > 100 && keyed.f[(size_t) k] < 12000;
+            const juce::String nm = OneiroProcessor::presets()[(size_t) i].name;
+            check (alone.valid && keyed.valid && inRange, "preset primaries valid alone and at A4: " + nm);
+            if (prm.hold)
+            {
+                auto b = run (p, sr, 3.0);
+                check (b.getMagnitude (0, (int) (2.0 * sr), (int) sr) > 0.01f, "drone preset sounds without notes: " + nm);
+            }
+        }
+    }
+    // user presets save and load back
+    {
+        OneiroProcessor a; a.setPlayConfigDetails (0, 2, sr, 256);
+        set (a, "qdt", 333); set (a, "mode", 4);
+        const juce::String name = "zz-oneirotest-temp";
+        check (a.saveUserPreset (name), "user preset saved");
+        OneiroProcessor b; b.setPlayConfigDetails (0, 2, sr, 256);
+        const auto f = OneiroProcessor::userPresetFolder().getChildFile (name + ".oneiro");
+        check (b.loadUserPreset (f) && std::abs (b.apvts.getRawParameterValue ("qdt")->load() - 333) < 0.5f && (int) b.apvts.getRawParameterValue ("mode")->load() == 4,
+               "user preset loads back");
+        f.deleteFile();
+    }
     // every preset renders finite audio
     {
         for (int i = 0; i < (int) OneiroProcessor::presets().size(); ++i)

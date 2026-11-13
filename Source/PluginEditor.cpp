@@ -550,17 +550,40 @@ OneiroCanvas::OneiroCanvas (OneiroProcessor& p)
     };
     prev.text = juce::String::fromUTF8 ("\xe2\x80\xb9"); prev.onClick = [preset] { preset (-1); }; prev.help = "previous preset";
     next.text = juce::String::fromUTF8 ("\xe2\x80\xba"); next.onClick = [preset] { preset (1); }; next.help = "next preset";
-    presetName.help = "presets: case studies from the dissertation. click for the list";
+    presetName.help = "presets: drones, melodies, chords, spectra, studies and the dissertation's case studies; your own presets below. click for the list";
     presetName.onClick = [this]
     {
         juce::PopupMenu m;
-        for (int i = 0; i < proc.getNumPrograms(); ++i) m.addItem (i + 1, juce::String (i + 1) + ". " + proc.getProgramName (i), true, i == proc.getCurrentProgram());
-        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (presetName), [this] (int r)
-        { if (r > 0) { proc.setCurrentProgram (r - 1); setHelp (OneiroProcessor::presets()[(size_t) r - 1].text); } });
+        struct G { int from, to; const char* name; };
+        static const G groups[] { { 0, 13, "Case studies from the dissertation" }, { 13, 18, "Drones" }, { 18, 23, "Melodies" },
+                                  { 23, 25, "Chords" }, { 25, 27, "Spectra" }, { 27, 32, "Studies" } };
+        for (auto& gr : groups)
+        {
+            m.addSectionHeader (gr.name);
+            for (int i = gr.from; i < juce::jmin (gr.to, proc.getNumPrograms()); ++i)
+                m.addItem (i + 1, juce::String (i + 1) + ". " + proc.getProgramName (i), true, i == proc.getCurrentProgram() && proc.userPresetName.isEmpty());
+        }
+        const auto user = OneiroProcessor::userPresets();
+        m.addSectionHeader ("Your presets");
+        for (int i = 0; i < user.size(); ++i) m.addItem (1000 + i, user[i].getFileNameWithoutExtension(), true, user[i].getFileNameWithoutExtension() == proc.userPresetName);
+        if (user.isEmpty()) m.addItem (-1, "(none yet: use save)", false, false);
+        m.addSeparator();
+        m.addItem (2000, "Save current settings...");
+        m.addItem (2001, "Show preset folder");
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (presetName), [this, user] (int r)
+        {
+            if (r > 0 && r <= proc.getNumPrograms()) { proc.setCurrentProgram (r - 1); setHelp (OneiroProcessor::presets()[(size_t) r - 1].text); }
+            else if (r >= 1000 && r < 1000 + user.size()) { proc.loadUserPreset (user[r - 1000]); setHelp ("loaded your preset " + proc.userPresetName); }
+            else if (r == 2000) savePreset();
+            else if (r == 2001) { OneiroProcessor::userPresetFolder().createDirectory(); OneiroProcessor::userPresetFolder().revealToUser(); }
+            rebuildTable1(); layout(); repaint();
+        });
     };
+    save.text = "save"; save.help = "save the current settings as your own preset (~/Music/Oneirophone/Presets)";
+    save.onClick = [this] { savePreset(); };
     drone.help = helpFor ("hold");
     drone.onClick = [this] { auto* h = proc.apvts.getParameter ("hold"); h->beginChangeGesture(); h->setValueNotifyingHost (h->getValue() > 0.5f ? 0.0f : 1.0f); h->endChangeGesture(); };
-    for (auto* b : { &prev, &next, &presetName, &drone }) { b->onHover = hover; addAndMakeVisible (*b); }
+    for (auto* b : { &prev, &next, &presetName, &drone, &save }) { b->onHover = hover; addAndMakeVisible (*b); }
 
     keyboard.setAvailableRange (36, 96);
     keyboard.setScrollButtonsVisible (false);
@@ -646,16 +669,20 @@ void OneiroCanvas::layout()
 {
     // header: centred row of preset, drone, output
     const int y2 = 40, h2 = 16;
-    presetName.text = juce::String (proc.getCurrentProgram() + 1) + ". " + proc.getProgramName (proc.getCurrentProgram());
+    presetName.text = proc.userPresetName.isNotEmpty() ? juce::String ("your preset: ") + proc.userPresetName
+                                                       : juce::String (proc.getCurrentProgram() + 1) + ". " + proc.getProgramName (proc.getCurrentProgram());
     drone.lit = proc.apvts.getRawParameterValue ("hold")->load() > 0.5f;
     drone.text = juce::String::fromUTF8 (drone.lit ? "\xe2\x97\x89 drone" : "\xe2\x97\x8b drone");
     const int pw = (int) textW (presetName.text, times (11.5f)) + 10, dw = (int) textW (drone.text, times (11.5f)) + 10, ow = output->preferredWidth();
-    const int sep = 22, total = 14 + pw + 14 + sep + dw + sep + ow;
+    const int sw = (int) textW (save.text, times (11.5f)) + 10;
+    const int sep = 22, total = 14 + pw + 14 + sep + sw + sep + dw + sep + ow;
     int x = W / 2 - total / 2;
+    seps.clear();
     prev.setBounds (x, y2, 14, h2); x += 14;
     presetName.setBounds (x, y2, pw, h2); x += pw;
-    next.setBounds (x, y2, 14, h2); x += 14 + sep;
-    drone.setBounds (x, y2, dw, h2); x += dw + sep;
+    next.setBounds (x, y2, 14, h2); x += 14; seps.push_back (x + sep / 2); x += sep;
+    save.setBounds (x, y2, sw, h2); x += sw; seps.push_back (x + sep / 2); x += sep;
+    drone.setBounds (x, y2, dw, h2); x += dw; seps.push_back (x + sep / 2); x += sep;
     output->setBounds (x, y2, ow, h2);
 
     // columns
@@ -686,6 +713,25 @@ void OneiroCanvas::layout()
 }
 
 void OneiroCanvas::resized() { layout(); }
+
+void OneiroCanvas::savePreset()
+{
+    auto* w = new juce::AlertWindow ("Save preset", "Name for your preset (saved in ~/Music/Oneirophone/Presets):", juce::MessageBoxIconType::NoIcon, this);
+    const auto suggestion = proc.userPresetName.isNotEmpty() ? proc.userPresetName : proc.getProgramName (proc.getCurrentProgram()) + " (mine)";
+    w->addTextEditor ("name", suggestion);
+    w->addButton ("Save", 1, juce::KeyPress (juce::KeyPress::returnKey));
+    w->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    w->enterModalState (true, juce::ModalCallbackFunction::create ([this, w] (int r)
+    {
+        const auto name = w->getTextEditorContents ("name").trim();
+        if (r == 1 && name.isNotEmpty())
+        {
+            if (proc.saveUserPreset (name)) { proc.userPresetName = juce::File::createLegalFileName (name); setHelp ("saved " + name + " to ~/Music/Oneirophone/Presets"); }
+            else setHelp ("could not save the preset");
+            layout(); repaint();
+        }
+    }), true);
+}
 
 void OneiroCanvas::timerCallback()
 {
@@ -872,8 +918,7 @@ void OneiroCanvas::paint (juce::Graphics& g)
     for (auto c : juce::String ("ONEIROPHONE")) { title << juce::String::charToString (c) << juce::String::charToString (0x2009); }
     g.drawText (title.trimEnd(), juce::Rectangle<int> (0, 10, W, 26), juce::Justification::centred);
     g.setColour (faint); g.setFont (times (11.5f));
-    g.drawText (juce::String::fromUTF8 ("\xc2\xb7"), juce::Rectangle<int> (presetName.getRight() + 14, 40, 22, 16), juce::Justification::centredLeft);
-    g.drawText (juce::String::fromUTF8 ("\xc2\xb7"), juce::Rectangle<int> (drone.getRight() + 4, 40, 18, 16), juce::Justification::centred);
+    for (int sx : seps) g.drawText (juce::String::fromUTF8 ("\xc2\xb7"), juce::Rectangle<int> (sx - 8, 40, 16, 16), juce::Justification::centred);
     g.setColour (ink);
     g.drawHorizontalLine (62, 40.0f, (float) W - 40);
 

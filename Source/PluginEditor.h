@@ -134,7 +134,9 @@ private:
     std::unique_ptr<ui::RadioList> modes, keys;
     std::unique_ptr<ui::ParamTable> t1, t2, t3, t4;
     std::unique_ptr<ui::InlineValue> output, sleepDepth, sleepNight;
-    ui::TextLink prev, next, presetName, drone;
+    ui::TextLink prev, next, presetName, drone, save;
+    std::vector<int> seps;
+    void savePreset();
     juce::MidiKeyboardComponent keyboard;
     juce::String help, t1Caption;
     struct Cap { juce::String text; juce::Rectangle<float> r; juce::Justification j; };

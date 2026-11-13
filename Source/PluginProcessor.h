@@ -39,6 +39,13 @@ public:
     struct Preset { const char* name; const char* text; std::vector<std::pair<const char*, float>> values; };
     static const std::vector<Preset>& presets();
 
+    // user presets: ~/Music/Oneirophone/Presets/*.oneiro
+    static juce::File userPresetFolder();
+    static juce::Array<juce::File> userPresets();
+    bool saveUserPreset (const juce::String& name);
+    bool loadUserPreset (const juce::File&);
+    juce::String userPresetName;   // non-empty while a user preset is loaded
+
 private:
     float v (const char* id) const { return apvts.getRawParameterValue (id)->load(); }
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (OneiroProcessor)

@@ -182,6 +182,54 @@ const std::vector<OneiroProcessor::Preset>& OneiroProcessor::presets()
           { {"mode",4},{"qdt",280},{"cdt",860},{"c3",380},{"dreamDepth",1},{"dreamCycle",120},{"cavern",0.4f},{"tremRate",9},{"drift",0.15f},{"key",1} } },
         { "Ear training: guides on", "Guide tones at all three difference tones so you know what to listen for. Turn the guide down slowly until only the ear makes them.",
           { {"mode",4},{"qdt",300},{"cdt",900},{"c3",450},{"guide",-24},{"guideTarget",3},{"key",1} } },
+
+        // ---- drones: always sounding, no keys needed
+        { "Drone: 200 Hz in the head", "Two primaries at 1200 and 1400 Hz, steady. A low 200 Hz quadratic tone and a 1000 Hz cubic tone sit inside the head.",
+          { {"mode",0},{"qdt",200},{"cdt",1000},{"key",1},{"hold",1},{"cavern",0.2f},{"attack",2} } },
+        { "Drone: three-tone ear chord", "Three primaries chosen so the ear makes a chord of 250, 600, 650, 900 and 1000 Hz.",
+          { {"mode",4},{"qdt",250},{"cdt",1000},{"c3",600},{"key",0},{"hold",1},{"cavern",0.25f},{"attack",3} } },
+        { "Drone: beating cluster", "f1 1800 Hz at ratio 1.2, each primary doubled by slightly detuned copies. Primaries and ear tones shimmer and move in space.",
+          { {"mode",1},{"f1",1800},{"ratio",1.2f},{"cluster",3},{"clusterHz",1.5f},{"spread",0.6f},{"key",0},{"hold",1},{"attack",3} } },
+        { "Drone: a slow night", "A three-tone drone that changes over a ten-minute night: deep sleep thins it, REM lets the ear tones wander.",
+          { {"mode",4},{"qdt",280},{"cdt",840},{"c3",520},{"key",0},{"hold",1},{"dreamDepth",0.85f},{"dreamCycle",600},{"cavern",0.3f},{"attack",4} } },
+        { "Drone: spectrum on 55 Hz", "Twelve primaries 55 Hz apart from 1100 Hz. The ear builds a low harmonic tone on 55 Hz that is not in the room.",
+          { {"mode",5},{"f1",1100},{"qdt",55},{"partials",12},{"spread",1},{"key",0},{"hold",1},{"attack",3},{"level",-9} } },
+
+        // ---- melodies: keys play ear tones
+        { "Melody: ear tones over 1500", "Keys set the quadratic tone; the cubic tone stays at 1500 Hz as a common pitch, as in Sensations VII. Play from A2 to A4.",
+          { {"mode",0},{"cdt",1500},{"key",1},{"keyOct",0},{"attack",0.04f},{"release",0.6f},{"cavern",0.15f} } },
+        { "Melody: ratio 1.2 lead", "Mono lead at the ratio where the cubic tone is strongest. Keys set the quadratic tone; notes glide.",
+          { {"mode",1},{"ratio",1.2f},{"key",1},{"voices",1},{"glide",0.15f},{"attack",0.03f},{"release",0.4f} } },
+        { "Melody: cubic keys", "Keys set the cubic tone 2f1-f2 with the quadratic tone held at 300 Hz.",
+          { {"mode",0},{"qdt",300},{"key",2},{"keyOct",0},{"attack",0.03f},{"release",0.5f} } },
+        { "Bass in the head", "f1 fixed at 2000 Hz; keys set f2 so the quadratic tone plays bass notes two octaves down.",
+          { {"mode",2},{"f1",2000},{"halfBy",0},{"key",1},{"keyOct",-2},{"attack",0.05f},{"release",0.8f} } },
+        { "Glide: portamento ear tones", "Mono with a long glide: the primaries slide, and the ear tones slide with them.",
+          { {"mode",0},{"cdt",1200},{"key",1},{"voices",1},{"glide",0.8f},{"attack",0.2f},{"release",1.5f},{"cavern",0.2f} } },
+
+        // ---- chords
+        { "Chords: ear-tone pad", "Poly pad. Each key sets a quadratic tone over a 1200 Hz cubic tone; chords also make tones between the notes.",
+          { {"mode",0},{"cdt",1200},{"key",1},{"attack",1.2f},{"release",3},{"cavern",0.4f},{"cavernSize",0.9f},{"level",-9} } },
+        { "Chords: three-tone keys", "Keys set the three-tone cubic tone f1+f2-f3 with 300 and 900 Hz held. Short notes, dry.",
+          { {"mode",4},{"qdt",300},{"cdt",900},{"key",3},{"attack",0.01f},{"decay",0.3f},{"sustain",0.6f},{"release",0.4f},{"cavern",0} } },
+
+        // ---- spectra
+        { "Spectrum: hollow organ", "Six primaries; keys set the spacing, so each key is heard as a low organ-like ear tone.",
+          { {"mode",5},{"f1",1500},{"partials",6},{"key",1},{"keyOct",-1},{"spread",1},{"attack",0.3f},{"release",1} } },
+        { "Spectrum: dense and drifting", "Twelve primaries 80 Hz apart from 2000 Hz, drifting slightly so the ear spectrum breathes.",
+          { {"mode",5},{"f1",2000},{"qdt",80},{"partials",12},{"drift",0.25f},{"key",0},{"hold",1},{"spread",1},{"level",-9} } },
+
+        // ---- studies
+        { "Study: tremor field", "Each primary trembles at its own rate; the ear tones flicker between them.",
+          { {"mode",4},{"qdt",320},{"cdt",960},{"c3",480},{"tremDepth",0.55f},{"tremRate",7},{"tremAsync",1},{"key",0},{"hold",1} } },
+        { "Study: probe on f3-f2", "Pulsation game with three primaries; the probe sits on f3-f2, the most audible three-tone class.",
+          { {"mode",4},{"qdt",250},{"cdt",800},{"c3",500},{"pulse",1},{"pulseMs",120},{"probe",-36},{"probeTarget",3},{"key",0},{"hold",1} } },
+        { "Study: phantom vs real", "The phantom plays the predicted ear tones acoustically. Turn it off and compare with what your ear makes.",
+          { {"mode",0},{"qdt",400},{"cdt",1200},{"phantom",-20},{"key",0},{"hold",1} } },
+        { "Study: headphones", "Settings for headphones: primaries centred (spread 0) and a moderate level.",
+          { {"mode",0},{"qdt",350},{"cdt",1050},{"spread",0},{"level",-15},{"key",1} } },
+        { "Study: REM wander", "Keys set the quadratic tone; a short night with full dreaming lets each note drift.",
+          { {"mode",0},{"cdt",1200},{"key",1},{"dreamDepth",1},{"dreamCycle",30},{"release",1.5f},{"cavern",0.3f} } },
     };
     return p;
 }
@@ -193,6 +241,7 @@ void OneiroProcessor::setCurrentProgram (int i)
 {
     if (! juce::isPositiveAndBelow (i, (int) presets().size())) return;
     currentProgram = i;
+    userPresetName.clear();
     const bool keepHold = apvts.getRawParameterValue ("hold")->load() > 0.5f;
     for (auto* prm : getParameters())
         if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm))
@@ -223,6 +272,43 @@ void OneiroProcessor::setStateInformation (const void* data, int size)
             currentProgram = t.getProperty ("program", 0);
             apvts.replaceState (t);
         }
+}
+
+juce::File OneiroProcessor::userPresetFolder()
+{
+    return juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("Oneirophone").getChildFile ("Presets");
+}
+
+juce::Array<juce::File> OneiroProcessor::userPresets()
+{
+    auto files = userPresetFolder().findChildFiles (juce::File::findFiles, false, "*.oneiro");
+    files.sort();
+    return files;
+}
+
+bool OneiroProcessor::saveUserPreset (const juce::String& name)
+{
+    auto dir = userPresetFolder();
+    if (! dir.createDirectory()) return false;
+    auto st = apvts.copyState();
+    st.setProperty ("presetName", name, nullptr);
+    if (auto xml = st.createXml())
+        return dir.getChildFile (juce::File::createLegalFileName (name) + ".oneiro").replaceWithText (xml->toString());
+    return false;
+}
+
+bool OneiroProcessor::loadUserPreset (const juce::File& f)
+{
+    if (auto xml = juce::XmlDocument::parse (f))
+        if (xml->hasTagName (apvts.state.getType()))
+        {
+            const bool keepHold = apvts.getRawParameterValue ("hold")->load() > 0.5f;
+            apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            apvts.getParameter ("hold")->setValueNotifyingHost (keepHold ? 1.0f : 0.0f);
+            userPresetName = f.getFileNameWithoutExtension();
+            return true;
+        }
+    return false;
 }
 
 juce::AudioProcessorEditor* OneiroProcessor::createEditor() { return new OneiroEditor (*this); }
