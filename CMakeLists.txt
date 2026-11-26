@@ -29,8 +29,8 @@ juce_add_binary_data(OneiroArt SOURCES Source/art/icon.png)
 
 juce_add_plugin(Oneirophone
     VERSION 1.0.0
-    COMPANY_NAME "FreakiePie"
-    BUNDLE_ID "com.freakiepie.oneirophone"
+    COMPANY_NAME "Oneirophone"
+    BUNDLE_ID "com.oneirophone.oneirophone"
     PLUGIN_MANUFACTURER_CODE Frkp
     PLUGIN_CODE Onei
     FORMATS ${OP_FORMATS}
@@ -45,7 +45,7 @@ juce_add_plugin(Oneirophone
     AU_MAIN_TYPE kAudioUnitType_MusicDevice
     VST3_CATEGORIES Instrument Synth
     VST2_CATEGORY kPlugCategSynth
-    LV2URI "urn:freakiepie:oneirophone"
+    LV2URI "urn:oneirophone:oneirophone"
     COPY_PLUGIN_AFTER_BUILD ${ONEIRO_COPY_AFTER_BUILD})
 
 target_sources(Oneirophone PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp)
@@ -60,5 +60,5 @@ target_sources(OneiroTest PRIVATE tests/Test.cpp Source/PluginProcessor.cpp Sour
 target_compile_definitions(OneiroTest PRIVATE ${OP_DEFS} JucePlugin_Name="Oneirophone" JucePlugin_Build_Standalone=1
     JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0
     JucePlugin_ManufacturerCode=0x46726b70 JucePlugin_PluginCode=0x4f6e6569 JucePlugin_VersionString="1.0.0"
-    JucePlugin_Manufacturer="FreakiePie" JucePlugin_Desc="Oneirophone" JucePlugin_VersionCode=0x10000 ONEIRO_TEST=1)
+    JucePlugin_Manufacturer="Oneirophone" JucePlugin_Desc="Oneirophone" JucePlugin_VersionCode=0x10000 ONEIRO_TEST=1)
 target_link_libraries(OneiroTest PRIVATE OneiroArt juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
