@@ -3,8 +3,12 @@ name: build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -107,3 +111,20 @@ jobs:
             dist/Oneirophone-*.tar.gz
             dist/Oneirophone-*.zip
             window.png
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Checksums
+        run: mkdir rel && find packages -type f \( -name "*.zip" -o -name "*.tar.gz" -o -name "*.exe" -o -name "*.AppImage" -o -name "*.deb" \) -exec mv {} rel/ ; && cd rel && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Oneirophone ${{ github.ref_name }}
+          files: rel/*
+          generate_release_notes: true
