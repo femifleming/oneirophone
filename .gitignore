@@ -3,3 +3,5 @@ build*/
 docs/manual/*.pdf.tmp
 mockups/**/*.mp4
 art/__pycache__/
+# kept on disk, not in the repository: mockups over ~5 MB, repo backups
+local/

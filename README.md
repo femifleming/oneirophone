@@ -1,6 +1,6 @@
 # Oneirophone
 
-An instrument of difference tones (VST3 · VST2 · AU · stand-alone, macOS universal), after Alex Chechile,
+An instrument of difference tones (VST3 · AU · LV2 · stand-alone; macOS universal, Windows, Linux), after Alex Chechile,
 *Practical Applications of Difference Tones in Electronic Music Composition and Synthesis* (Stanford, 2020, CC BY-NC 3.0).
 
 Two sine tones play in the room; the ear makes the rest. Oneirophone solves the acoustic primaries for the ear tones you ask for
@@ -17,10 +17,38 @@ openFrameworks sketches, academic mockups) are kept in `art/` and `mockups/`.
 
 Manual: `docs/manual/Oneirophone Manual.pdf` (`python3 docs/manual/make.py`).
 
+Request log: [REQUESTS.md](REQUESTS.md).
+
+## Formats
+
+| | macOS (Apple silicon + Intel) | Windows | Linux |
+|---|---|---|---|
+| Stand-alone app | yes | yes | yes |
+| VST3 | yes | yes | yes |
+| AU | yes | | |
+| LV2 | | | yes |
+
+No VST2. Every push is built and tested on all three systems (GitHub Actions); the packages are attached to each run.
+
+## Install (from a build or a CI package)
+
+- **macOS:** `Oneirophone.vst3` → `~/Library/Audio/Plug-Ins/VST3/`, `Oneirophone.component` → `~/Library/Audio/Plug-Ins/Components/`, `Oneirophone.app` → `/Applications` (or `~/Applications`).
+- **Windows:** `Oneirophone.vst3` → `C:\Program Files\Common Files\VST3\`; `Oneirophone.exe` runs from anywhere.
+- **Linux:** `Oneirophone.vst3` → `~/.vst3/`, `Oneirophone.lv2` → `~/.lv2/`; `Oneirophone` (the stand-alone) runs from anywhere (ALSA or JACK).
+
 ## Build
 
-    git submodule update --init
-    cmake -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DONEIRO_COPY_AFTER_BUILD=ON
-    cmake --build build-release --target Oneirophone_All
-    build-release/OneiroTest_artefacts/Release/OneiroTest            # checks (target OneiroTest)
+    git clone --recursive https://github.com/femifleming/oneirophone
+    cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --target Oneirophone_All OneiroTest
+    build/OneiroTest_artefacts/Release/OneiroTest            # engine + preset checks
     OneiroTest --wav renders   |   OneiroTest --shot ui.png <preset>
+
+- macOS builds universal (arm64 + x86_64, macOS 11+). Add `-DONEIRO_COPY_AFTER_BUILD=ON` to install into the plug-in folders.
+- Windows: `cmake -B build -A x64` then `cmake --build build --config Release --target Oneirophone_All OneiroTest` (Visual Studio 2022).
+- Linux needs the usual JUCE packages: `ninja-build libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev libgl1-mesa-dev`.
+
+## Licence
+
+AGPL-3.0 (see LICENSE), like the maker's other plug-ins; built on [JUCE](https://juce.com) (AGPLv3). The Ronin submodule (renders the art/ plates) is Hundred Rabbits' Ronin, used as a git submodule (its code is MIT).
+The model follows Alex Chechile's dissertation (CC BY-NC 3.0), which is not included here; the code, names and interface are this project's own.

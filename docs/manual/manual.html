@@ -42,7 +42,7 @@
 <section class="page title">
   <div style="margin-top: 38mm; font-size: 22pt; letter-spacing: .35em;">ONEIROPHONE</div>
   <div style="font-size: 12pt; margin-top: 3mm;">An Instrument of Difference Tones</div>
-  <div style="font-size: 10pt; color: var(--faint); margin-top: 2mm;">User manual &middot; version 1.1 &middot; VST3, VST2, AU and stand-alone application</div>
+  <div style="font-size: 10pt; color: var(--faint); margin-top: 2mm;">User manual &middot; version 1.1 &middot; VST3, AU, LV2 and stand-alone application</div>
   <img src="img/icon.png" style="width: 52mm; margin: 22mm auto 20mm; border: none;">
   <div style="text-align: left; width: 140mm; margin: 0 auto;">
     <div style="font-weight: bold; text-align: center; margin-bottom: 2mm;">Abstract</div>
@@ -102,11 +102,10 @@
   <table>
     <tr><th>Format</th><th>Location</th><th>Use</th></tr>
     <tr><td>VST3</td><td>~/Library/Audio/Plug-Ins/VST3/Oneirophone.vst3</td><td>instrument in Live, Bitwig, Reaper, Cubase &hellip;</td></tr>
-    <tr><td>VST2</td><td>~/Library/Audio/Plug-Ins/VST/Oneirophone.vst</td><td>hosts without VST3</td></tr>
     <tr><td>AU</td><td>~/Library/Audio/Plug-Ins/Components/Oneirophone.component</td><td>Logic Pro, GarageBand, MainStage</td></tr>
     <tr><td>Application</td><td>~/Applications/Oneirophone.app</td><td>stand-alone desktop instrument</td></tr>
   </table>
-  <div class="cap c">Table 2.1. Installed formats. Universal binaries for Apple silicon and Intel.</div>
+  <div class="cap c">Table 2.1. Installed formats on macOS (universal binaries for Apple silicon and Intel). On Windows: <i>Oneirophone.vst3</i> in C:\Program Files\Common Files\VST3 and <i>Oneirophone.exe</i>; on Linux: <i>Oneirophone.vst3</i> in ~/.vst3, <i>Oneirophone.lv2</i> in ~/.lv2 and the <i>Oneirophone</i> application.</div>
   <h2>2.1&nbsp;&nbsp;As a plug-in instrument</h2>
   <p class="ind">Insert Oneirophone on an instrument (MIDI) track. It has no audio input and a stereo output. Notes from the track, a controller or a MIDI clip play it;
   every parameter can be automated. In Logic it appears under <i>AU Instruments &rsaquo; Oneirophone</i>.</p>

@@ -5,23 +5,19 @@ project(Oneirophone VERSION 1.0.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(ONEIRO_COPY_AFTER_BUILD "Install into the user plug-in folders after building" OFF)
-option(ONEIRO_BUILD_VST2 "Also build the VST2-compatible plug-in (FST headers)" ON)
 
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE/CMakeLists.txt")
     message(FATAL_ERROR "JUCE is missing - run: git submodule update --init")
 endif()
 add_subdirectory(JUCE)
 
+# AU + VST3 + app on macOS, VST3 + LV2 + app on Linux, VST3 + app on Windows (no VST2)
 if(APPLE)
     set(OP_FORMATS AU VST3 Standalone)
 elseif(UNIX)
     set(OP_FORMATS VST3 LV2 Standalone)
 else()
     set(OP_FORMATS VST3 Standalone)
-endif()
-if(ONEIRO_BUILD_VST2)
-    juce_set_vst2_sdk_path("${CMAKE_CURRENT_SOURCE_DIR}/third_party/vst2-fst")
-    list(APPEND OP_FORMATS VST)
 endif()
 
 # artwork drawn with Ronin (art/make_art.py renders art/*.lisp to Source/art/*.png)
@@ -44,7 +40,6 @@ juce_add_plugin(Oneirophone
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     AU_MAIN_TYPE kAudioUnitType_MusicDevice
     VST3_CATEGORIES Instrument Synth
-    VST2_CATEGORY kPlugCategSynth
     LV2URI "urn:oneirophone:oneirophone"
     COPY_PLUGIN_AFTER_BUILD ${ONEIRO_COPY_AFTER_BUILD})
 
