@@ -204,10 +204,11 @@ void tests()
         const auto t0 = juce::Time::getMillisecondCounterHiRes();
         for (int pos = 0; pos < n; pos += 256)
         {
-            juce::AudioBuffer<float> b (2, 256); juce::MidiBuffer m;
+            const int len = juce::jmin (256, n - pos);   // the last block is shorter (3 s is not a multiple of 256)
+            juce::AudioBuffer<float> b (2, len); juce::MidiBuffer m;
             if (pos == 0) for (int k = 0; k < 8; ++k) m.addEvent (juce::MidiMessage::noteOn (1, 48 + k * 3, (juce::uint8) 120), 0);
             p.processBlock (b, m);
-            for (int c = 0; c < 2; ++c) out.copyFrom (c, pos, b, c, 0, 256);
+            for (int c = 0; c < 2; ++c) out.copyFrom (c, pos, b, c, 0, len);
         }
         const double ms = juce::Time::getMillisecondCounterHiRes() - t0;
         check (finite (out), "stress: all effects, 9 voices x 12 primaries x 4 cluster, output finite and limited");
